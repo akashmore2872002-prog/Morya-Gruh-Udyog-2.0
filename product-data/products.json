@@ -1,0 +1,26 @@
+[
+  {
+    "id": "chakli",
+    "name": "Bhajani Chakli",
+    "description": "Traditional crispy homemade chakli made with authentic bhajani.",
+    "price": 180,
+    "image": "/products/chakli.jpg",
+    "stock": 50
+  },
+  {
+    "id": "ladoo",
+    "name": "Special Ladoo",
+    "description": "Fresh homemade ladoo prepared with traditional ingredients.",
+    "price": 250,
+    "image": "/products/ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "faral",
+    "name": "Diwali Faral",
+    "description": "A delicious collection of traditional homemade festive snacks.",
+    "price": 500,
+    "image": "/products/faral.jpg",
+    "stock": 50
+  }
+]

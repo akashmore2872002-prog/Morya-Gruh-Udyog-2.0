@@ -1,0 +1,78 @@
+[
+  {
+    "id": "MGU-1787036265867",
+    "customer": {
+      "name": "Akash More",
+      "phone": "1234567890",
+      "address": "kjdckcw",
+      "city": "jds",
+      "state": "jbco",
+      "pincode": "123456"
+    },
+    "items": [
+      {
+        "name": "Bhajani Chakli",
+        "price": 180,
+        "quantity": 1,
+        "image": "/products/chakli.jpg"
+      }
+    ],
+    "total": 180,
+    "paymentStatus": "paid",
+    "orderStatus": "new",
+    "createdAt": "2026-08-18T06:57:45.867Z",
+    "paymentUpdatedAt": "2026-08-18T06:58:08.586Z"
+  },
+  {
+    "id": "MGU-1787122748375",
+    "customer": {
+      "name": "Akash More",
+      "phone": "1234567890",
+      "address": "qwertyuiop\nasdfghjkl\nmnbvcxz",
+      "city": "dwsqcwq",
+      "state": "cewwce",
+      "pincode": "123456"
+    },
+    "items": [
+      {
+        "name": "Bhajani Chakli",
+        "price": 180,
+        "quantity": 1,
+        "image": "/products/chakli.jpg"
+      }
+    ],
+    "total": 180,
+    "paymentStatus": "pending",
+    "orderStatus": "new",
+    "razorpayOrderId": "order_TRKWOctcegdpeP",
+    "razorpayPaymentId": null,
+    "razorpaySignature": null,
+    "createdAt": "2026-08-19T06:59:08.902Z"
+  },
+  {
+    "id": "MGU-1787127634961",
+    "customer": {
+      "name": "Akash More",
+      "phone": "9022436442",
+      "address": "brebetbe",
+      "city": "rtrbbb",
+      "state": "bffbgfbgs",
+      "pincode": "234565"
+    },
+    "items": [
+      {
+        "name": "Diwali Faral",
+        "price": 500,
+        "quantity": 1,
+        "image": "/products/faral.jpg"
+      }
+    ],
+    "total": 500,
+    "paymentStatus": "pending",
+    "orderStatus": "new",
+    "razorpayOrderId": "order_TRLuQBoUnPPdPY",
+    "razorpayPaymentId": null,
+    "razorpaySignature": null,
+    "createdAt": "2026-08-19T08:20:35.126Z"
+  }
+]
