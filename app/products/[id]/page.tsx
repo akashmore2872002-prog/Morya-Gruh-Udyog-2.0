@@ -17,35 +17,59 @@ interface Product {
 
 export default function ProductDetailPage() {
   const params = useParams();
-  const id = params.id as string;
+
+  const id = String(params.id || "");
 
   const { addToCart } = useCart();
 
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [product, setProduct] =
+    useState<Product | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [quantity, setQuantity] =
+    useState(1);
+
+  const [added, setAdded] =
+    useState(false);
 
   useEffect(() => {
     async function loadProduct() {
       try {
-        const response = await fetch("/api/products", {
-          cache: "no-store",
-        });
+        setLoading(true);
+
+        const response = await fetch(
+          "/api/products",
+          {
+            cache: "no-store",
+          }
+        );
 
         if (!response.ok) {
-          throw new Error("Unable to load product");
+          throw new Error(
+            "Unable to load product"
+          );
         }
 
         const data = await response.json();
 
-        const foundProduct = (data.products || []).find(
-          (item: Product) => item.id === id
+        const foundProduct =
+          (data.products || []).find(
+            (item: Product) =>
+              String(item.id) === id
+          );
+
+        setProduct(
+          foundProduct || null
+        );
+      } catch (error) {
+        console.error(
+          "Product loading error:",
+          error
         );
 
-        setProduct(foundProduct || null);
-      } catch (error) {
-        console.error("Product loading error:", error);
+        setProduct(null);
       } finally {
         setLoading(false);
       }
@@ -56,17 +80,44 @@ export default function ProductDetailPage() {
     }
   }, [id]);
 
+  const increaseQuantity = () => {
+    if (!product) return;
+
+    setQuantity((current) =>
+      Math.min(
+        current + 1,
+        product.stock
+      )
+    );
+  };
+
+  const decreaseQuantity = () => {
+    setQuantity((current) =>
+      Math.max(1, current - 1)
+    );
+  };
+
   const handleAddToCart = () => {
-    if (!product || product.stock <= 0) {
+    if (!product) return;
+
+    if (product.stock <= 0) {
       return;
     }
 
-    addToCart({
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      quantity,
-    });
+    /*
+     * IMPORTANT:
+     *
+     * CartItem requires id.
+     * We MUST send product.id here.
+     */
+
+addToCart({
+  id: product.id,
+  name: product.name,
+  price: product.price,
+  image: product.image,
+  quantity,
+});
 
     setAdded(true);
 
@@ -75,24 +126,16 @@ export default function ProductDetailPage() {
     }, 2000);
   };
 
-  const increaseQuantity = () => {
-    if (!product) return;
-
-    setQuantity((current) =>
-      Math.min(current + 1, product.stock)
-    );
-  };
-
-  const decreaseQuantity = () => {
-    setQuantity((current) => Math.max(1, current - 1));
-  };
-
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#fffdf8] flex items-center justify-center">
-        <p className="text-gray-500 text-lg">
-          Loading product...
-        </p>
+      <main className="min-h-screen bg-[#fffdf8] flex items-center justify-center px-5">
+        <div className="text-center">
+          <div className="w-10 h-10 border-4 border-gray-200 border-t-[#7b1e1e] rounded-full animate-spin mx-auto" />
+
+          <p className="mt-5 text-gray-500">
+            Loading product...
+          </p>
+        </div>
       </main>
     );
   }
@@ -100,11 +143,10 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <main className="min-h-screen bg-[#fffdf8]">
-
         <div className="max-w-5xl mx-auto px-5 py-24 text-center">
 
           <div className="text-6xl">
-            🛍️
+            🛒
           </div>
 
           <h1 className="mt-6 text-3xl font-extrabold text-[#7b1e1e]">
@@ -112,7 +154,8 @@ export default function ProductDetailPage() {
           </h1>
 
           <p className="mt-3 text-gray-500">
-            Sorry, we couldn&apos;t find this product.
+            Sorry, we couldn&apos;t find this
+            product.
           </p>
 
           <Link
@@ -123,12 +166,12 @@ export default function ProductDetailPage() {
           </Link>
 
         </div>
-
       </main>
     );
   }
 
-  const totalPrice = product.price * quantity;
+  const totalPrice =
+    product.price * quantity;
 
   return (
     <main className="min-h-screen bg-[#fffdf8]">
@@ -158,7 +201,6 @@ export default function ProductDetailPage() {
           <div className="relative w-full aspect-square max-h-[600px] rounded-3xl overflow-hidden bg-gray-100">
 
             {product.image ? (
-
               <Image
                 src={product.image}
                 alt={product.name}
@@ -167,13 +209,10 @@ export default function ProductDetailPage() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-
             ) : (
-
               <div className="w-full h-full flex items-center justify-center text-8xl">
-                🍪
+                🛍️
               </div>
-
             )}
 
           </div>
@@ -201,11 +240,9 @@ export default function ProductDetailPage() {
             {/* PRICE */}
 
             <div className="mt-7">
-
               <span className="text-4xl font-extrabold text-[#d4a017]">
                 ₹{product.price}
               </span>
-
             </div>
 
 
@@ -214,17 +251,13 @@ export default function ProductDetailPage() {
             <div className="mt-4">
 
               {product.stock > 0 ? (
-
                 <span className="inline-flex px-4 py-2 rounded-full bg-green-50 text-green-700 text-sm font-bold">
                   ✓ In Stock
                 </span>
-
               ) : (
-
                 <span className="inline-flex px-4 py-2 rounded-full bg-red-50 text-red-600 text-sm font-bold">
                   Out of Stock
                 </span>
-
               )}
 
             </div>
@@ -233,7 +266,6 @@ export default function ProductDetailPage() {
             {/* QUANTITY */}
 
             {product.stock > 0 && (
-
               <div className="mt-8">
 
                 <p className="font-bold text-gray-700">
@@ -244,7 +276,9 @@ export default function ProductDetailPage() {
 
                   <button
                     type="button"
-                    onClick={decreaseQuantity}
+                    onClick={
+                      decreaseQuantity
+                    }
                     className="w-12 h-12 text-xl font-bold text-[#7b1e1e] hover:bg-[#fff8e8] transition"
                   >
                     −
@@ -256,8 +290,13 @@ export default function ProductDetailPage() {
 
                   <button
                     type="button"
-                    onClick={increaseQuantity}
-                    disabled={quantity >= product.stock}
+                    onClick={
+                      increaseQuantity
+                    }
+                    disabled={
+                      quantity >=
+                      product.stock
+                    }
                     className="w-12 h-12 text-xl font-bold text-[#7b1e1e] hover:bg-[#fff8e8] transition disabled:opacity-40"
                   >
                     +
@@ -266,14 +305,12 @@ export default function ProductDetailPage() {
                 </div>
 
               </div>
-
             )}
 
 
             {/* TOTAL */}
 
             {product.stock > 0 && (
-
               <div className="mt-6 flex items-center justify-between bg-white rounded-2xl px-5 py-4">
 
                 <span className="font-semibold text-gray-600">
@@ -285,7 +322,6 @@ export default function ProductDetailPage() {
                 </span>
 
               </div>
-
             )}
 
 
@@ -293,8 +329,12 @@ export default function ProductDetailPage() {
 
             <button
               type="button"
-              onClick={handleAddToCart}
-              disabled={product.stock <= 0}
+              onClick={
+                handleAddToCart
+              }
+              disabled={
+                product.stock <= 0
+              }
               className={`w-full mt-6 py-4 rounded-full font-bold text-lg transition ${
                 added
                   ? "bg-green-600 text-white"
@@ -320,7 +360,11 @@ export default function ProductDetailPage() {
                 product.stock > 0
                   ? `/order?product=${encodeURIComponent(
                       product.name
-                    )}&price=${product.price}&quantity=${quantity}`
+                    )}&price=${
+                      product.price
+                    }&quantity=${
+                      quantity
+                    }`
                   : "#"
               }
               className={`block w-full mt-4 text-center border-2 border-[#7b1e1e] text-[#7b1e1e] py-4 rounded-full font-bold text-lg transition ${
@@ -338,7 +382,6 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-3 gap-3 mt-8">
 
               <div className="bg-white rounded-2xl p-4 text-center">
-
                 <div className="text-2xl">
                   🏠
                 </div>
@@ -346,12 +389,9 @@ export default function ProductDetailPage() {
                 <p className="mt-2 text-xs font-bold text-gray-600">
                   Homemade
                 </p>
-
               </div>
 
-
               <div className="bg-white rounded-2xl p-4 text-center">
-
                 <div className="text-2xl">
                   🌾
                 </div>
@@ -359,12 +399,9 @@ export default function ProductDetailPage() {
                 <p className="mt-2 text-xs font-bold text-gray-600">
                   Quality
                 </p>
-
               </div>
 
-
               <div className="bg-white rounded-2xl p-4 text-center">
-
                 <div className="text-2xl">
                   ❤️
                 </div>
@@ -372,7 +409,6 @@ export default function ProductDetailPage() {
                 <p className="mt-2 text-xs font-bold text-gray-600">
                   Made With Care
                 </p>
-
               </div>
 
             </div>
@@ -407,7 +443,8 @@ export default function ProductDetailPage() {
               </h3>
 
               <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-                We focus on traditional ingredients and authentic
+                We focus on traditional
+                ingredients and authentic
                 Maharashtrian flavours.
               </p>
 
@@ -425,8 +462,9 @@ export default function ProductDetailPage() {
               </h3>
 
               <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-                Prepared with care to bring the familiar taste of
-                homemade food to your home.
+                Prepared with care to bring
+                the familiar taste of homemade
+                food to your home.
               </p>
 
             </div>
@@ -443,8 +481,8 @@ export default function ProductDetailPage() {
               </h3>
 
               <p className="mt-2 text-sm text-gray-500 leading-relaxed">
-                Every product is prepared with attention to quality
-                and freshness.
+                Every product is prepared with
+                attention to quality and freshness.
               </p>
 
             </div>
