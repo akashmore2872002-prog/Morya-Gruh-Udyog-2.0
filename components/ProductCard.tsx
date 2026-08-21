@@ -26,7 +26,7 @@ export default function ProductCard({
 
   const handleAddToCart = () => {
     addToCart({
-      id,
+      id: 1,
       name,
       price: numericPrice,
       image,

@@ -15,7 +15,7 @@ interface Product {
   image: string;
 }
 
-const products: Product[] = [
+const products = [
   {
     id: "bhajani-chakli",
     name: "Bhajani Chakli",
@@ -123,7 +123,7 @@ export default function ProductPage({
      */
 
 addToCart({
-  id: product.name,
+  id: 1,
   name: product.name,
   price: product.price,
   image: product.image,
