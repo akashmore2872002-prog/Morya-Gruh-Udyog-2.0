@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
+/* =========================================
+   MORyA GRUH UDYOG — GLOBAL DESIGN
+========================================= */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f3e8;
+  --foreground: #24120f;
+
+  --morya-maroon: #7b1e1e;
+  --morya-dark: #24120f;
+  --morya-gold: #d4a017;
+  --morya-light-gold: #f4d477;
+  --morya-cream: #f8f3e8;
+  --morya-paper: #fffaf0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* =========================================
+   BODY
+========================================= */
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  margin: 0;
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(212, 160, 23, 0.08) 0,
+      transparent 24%
+    ),
+    radial-gradient(
+      circle at 90% 20%,
+      rgba(123, 30, 30, 0.06) 0,
+      transparent 26%
+    ),
+    radial-gradient(
+      circle at 20% 90%,
+      rgba(212, 160, 23, 0.06) 0,
+      transparent 24%
+    ),
+    var(--background);
+
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  min-height: 100vh;
+}
+
+/* =========================================
+   SUBTLE HANDMADE PAPER TEXTURE
+========================================= */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+
+  pointer-events: none;
+
+  opacity: 0.35;
+
+  background-image:
+    radial-gradient(
+      rgba(123, 30, 30, 0.055) 0.7px,
+      transparent 0.7px
+    );
+
+  background-size: 8px 8px;
+
+  z-index: -1;
+}
+
+/* =========================================
+   SELECTION
+========================================= */
+
+::selection {
+  background: var(--morya-gold);
+  color: var(--morya-dark);
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eee5d4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--morya-maroon);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5e1515;
+}
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+  text-decoration: none;
+}
+
+/* =========================================
+   IMAGE SMOOTHNESS
+========================================= */
+
+img {
+  max-width: 100%;
+}
+
+/* =========================================
+   MORyA DECORATIVE PATTERN
+========================================= */
+
+.morya-pattern {
+  position: relative;
+}
+
+.morya-pattern::before {
+  content: "✦  ❈  ✦  ❈  ✦";
+
+  position: absolute;
+
+  top: 20px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  color: var(--morya-gold);
+
+  opacity: 0.18;
+
+  letter-spacing: 14px;
+
+  font-size: 18px;
+
+  pointer-events: none;
+
+  white-space: nowrap;
+}
+
+/* =========================================
+   PREMIUM SECTION BACKGROUND
+========================================= */
+
+.morya-section {
+  position: relative;
+
+  background:
+    radial-gradient(
+      circle at 15% 25%,
+      rgba(212, 160, 23, 0.07),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      rgba(123, 30, 30, 0.045),
+      transparent 28%
+    );
+}
+
+/* =========================================
+   DECORATIVE GOLD LINE
+========================================= */
+
+.morya-divider {
+  width: 90px;
+  height: 3px;
+
+  margin-left: auto;
+  margin-right: auto;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--morya-gold),
+    transparent
+  );
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+  body::before {
+    opacity: 0.2;
+    background-size: 10px 10px;
+  }
+
+  .morya-pattern::before {
+    font-size: 14px;
+    letter-spacing: 8px;
+  }
 }

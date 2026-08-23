@@ -33,23 +33,34 @@ export default function Categories() {
   return (
     <section
       id="categories"
-      className="bg-[#fff8e8] py-16 px-5 sm:px-8"
+      className="relative overflow-hidden bg-[#fff8e8] py-14 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-7xl mx-auto">
 
-        {/* Heading */}
+      {/* =========================
+          DECORATIVE BACKGROUND
+      ========================= */}
 
-        <div className="text-center mb-10">
+      <div className="absolute -top-24 -right-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#d4a017]/10 blur-3xl pointer-events-none" />
 
-          <p className="text-[#d4a017] font-semibold uppercase tracking-[0.2em] text-sm">
+      <div className="absolute -bottom-24 -left-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#7b1e1e]/10 blur-3xl pointer-events-none" />
+
+      <div className="relative max-w-7xl mx-auto">
+
+        {/* =========================
+            HEADING
+        ========================= */}
+
+        <div className="text-center mb-9 sm:mb-11 lg:mb-12">
+
+          <p className="text-[#d4a017] font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-xs sm:text-sm">
             Explore Our Collection
           </p>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#7b1e1e] mt-2">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#7b1e1e] mt-2 sm:mt-3 leading-tight">
             Shop by Category
           </h2>
 
-          <p className="max-w-2xl mx-auto text-gray-600 mt-4">
+          <p className="max-w-2xl mx-auto text-gray-600 mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg leading-relaxed px-2">
             Discover authentic homemade favourites prepared with
             traditional taste and quality ingredients.
           </p>
@@ -57,9 +68,11 @@ export default function Categories() {
         </div>
 
 
-        {/* Categories */}
+        {/* =========================
+            CATEGORY GRID
+        ========================= */}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
 
           {categories.map((category) => (
 
@@ -68,28 +81,33 @@ export default function Categories() {
               href={`/?category=${encodeURIComponent(
                 category.category
               )}#products`}
-              className="group"
+              className="group block h-full"
             >
 
-              <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+              <div className="h-full bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl border border-[#ead9ad]/40 transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]">
 
-                {/* Image */}
+                {/* =========================
+                    IMAGE
+                ========================= */}
 
-                <div className="relative h-48 sm:h-56 overflow-hidden">
+                <div className="relative h-40 xs:h-44 sm:h-52 lg:h-56 overflow-hidden">
 
                   <img
                     src={category.image}
                     alt={category.name}
+                    loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
 
-                  {/* Overlay */}
+                  {/* Dark overlay */}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
 
-                  <div className="absolute bottom-4 left-4 right-4">
+                  {/* Category name */}
 
-                    <h3 className="text-xl sm:text-2xl font-bold text-white">
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
+
+                    <h3 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-white leading-tight">
                       {category.name}
                     </h3>
 
@@ -98,16 +116,26 @@ export default function Categories() {
                 </div>
 
 
-                {/* Content */}
+                {/* =========================
+                    CONTENT
+                ========================= */}
 
-                <div className="p-4 sm:p-5">
+                <div className="p-3 sm:p-5">
 
-                  <p className="text-sm sm:text-base text-gray-600 min-h-[40px]">
+                  <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed min-h-[48px] sm:min-h-[48px]">
                     {category.description}
                   </p>
 
-                  <div className="mt-4 text-[#7b1e1e] font-bold group-hover:text-[#d4a017] transition">
-                    Explore →
+                  <div className="mt-3 sm:mt-4 flex items-center justify-between">
+
+                    <span className="text-sm sm:text-base text-[#7b1e1e] font-extrabold group-hover:text-[#d4a017] transition-colors">
+                      Explore
+                    </span>
+
+                    <span className="text-lg sm:text-xl text-[#7b1e1e] group-hover:text-[#d4a017] group-hover:translate-x-1 transition-all">
+                      →
+                    </span>
+
                   </div>
 
                 </div>
@@ -121,6 +149,7 @@ export default function Categories() {
         </div>
 
       </div>
+
     </section>
   );
 }

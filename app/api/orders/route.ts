@@ -3,33 +3,24 @@ import fs from "fs";
 import path from "path";
 import Razorpay from "razorpay";
 
-const dataDir =
-  path.join(
-    process.cwd(),
-    "order-data"
-  );
+const dataDir = path.join(
+  process.cwd(),
+  "order-data"
+);
 
-const dataFile =
-  path.join(
-    dataDir,
-    "orders.json"
-  );
+const dataFile = path.join(
+  dataDir,
+  "orders.json"
+);
 
 function setupFile() {
-  if (
-    !fs.existsSync(dataDir)
-  ) {
-    fs.mkdirSync(
-      dataDir,
-      {
-        recursive: true,
-      }
-    );
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, {
+      recursive: true,
+    });
   }
 
-  if (
-    !fs.existsSync(dataFile)
-  ) {
+  if (!fs.existsSync(dataFile)) {
     fs.writeFileSync(
       dataFile,
       "[]",
@@ -42,28 +33,27 @@ function getOrders(): any[] {
   setupFile();
 
   try {
-    const data =
-      fs.readFileSync(
-        dataFile,
-        "utf8"
-      );
+    const data = fs.readFileSync(
+      dataFile,
+      "utf8"
+    );
 
-    const parsed =
-      JSON.parse(data);
+    const parsed = JSON.parse(data);
 
-    return Array.isArray(
-      parsed
-    )
+    return Array.isArray(parsed)
       ? parsed
       : [];
-  } catch {
+  } catch (error) {
+    console.error(
+      "Could not read orders:",
+      error
+    );
+
     return [];
   }
 }
 
-function saveOrders(
-  orders: any[]
-) {
+function saveOrders(orders: any[]) {
   setupFile();
 
   fs.writeFileSync(
@@ -77,79 +67,84 @@ function saveOrders(
   );
 }
 
+
 /*
- * =========================
- * GET ORDER
- * =========================
+ * =====================================
+ * GET
+ *
+ * /api/orders
+ *       -> returns ALL orders
+ *
+ * /api/orders?orderId=MGU-123
+ *       -> returns ONE order
+ * =====================================
  */
 
 export async function GET(
   request: Request
 ) {
   try {
-    const {
-      searchParams,
-    } = new URL(
-      request.url
-    );
+    const { searchParams } =
+      new URL(request.url);
 
     const orderId =
-      searchParams.get(
-        "orderId"
-      );
+      searchParams.get("orderId");
 
-    if (!orderId) {
-      return NextResponse.json(
-        {
-          error:
-            "Order ID is required.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
+    const orders = getOrders();
 
-    const orders =
-      getOrders();
 
-    const order =
-      orders.find(
+    /*
+     * If orderId is provided,
+     * return one order.
+     */
+
+    if (orderId) {
+      const order = orders.find(
         (item) =>
-          item.id ===
-          orderId
+          item.id === orderId
       );
 
-    if (!order) {
-      return NextResponse.json(
-        {
-          error:
-            "Order not found.",
+      if (!order) {
+        return NextResponse.json(
+          {
+            error:
+              "Order not found.",
+          },
+          {
+            status: 404,
+          }
+        );
+      }
+
+      return NextResponse.json({
+        order: {
+          id: order.id,
+          paymentStatus:
+            order.paymentStatus,
+          orderStatus:
+            order.orderStatus,
+          total: order.total,
+          razorpayOrderId:
+            order.razorpayOrderId ||
+            null,
+          razorpayPaymentId:
+            order.razorpayPaymentId ||
+            null,
         },
-        {
-          status: 404,
-        }
-      );
+      });
     }
 
-    return NextResponse.json({
-      order: {
-        id:
-          order.id,
 
-        paymentStatus:
-          order.paymentStatus,
+    /*
+     * No orderId means admin request.
+     *
+     * Return ALL orders directly.
+     */
 
-        orderStatus:
-          order.orderStatus,
+    return NextResponse.json(
+      orders
+    );
 
-        total:
-          order.total,
-
-        razorpayOrderId:
-          order.razorpayOrderId,
-      },
-    });
   } catch (error) {
     console.error(
       "GET /api/orders error:",
@@ -159,7 +154,7 @@ export async function GET(
     return NextResponse.json(
       {
         error:
-          "Could not load order.",
+          "Could not load orders.",
       },
       {
         status: 500,
@@ -168,10 +163,14 @@ export async function GET(
   }
 }
 
+
 /*
- * =========================
- * POST ORDER
- * =========================
+ * =====================================
+ * POST
+ *
+ * Creates a Razorpay order
+ * and saves the local order.
+ * =====================================
  */
 
 export async function POST(
@@ -180,6 +179,7 @@ export async function POST(
   try {
     const body =
       await request.json();
+
 
     /*
      * CUSTOMER
@@ -200,6 +200,7 @@ export async function POST(
         }
       );
     }
+
 
     /*
      * ITEMS
@@ -222,6 +223,7 @@ export async function POST(
       );
     }
 
+
     /*
      * TOTAL
      */
@@ -230,9 +232,7 @@ export async function POST(
       Number(body.total);
 
     if (
-      !Number.isFinite(
-        total
-      ) ||
+      !Number.isFinite(total) ||
       total <= 0
     ) {
       return NextResponse.json(
@@ -245,6 +245,7 @@ export async function POST(
         }
       );
     }
+
 
     /*
      * RAZORPAY CREDENTIALS
@@ -287,34 +288,28 @@ export async function POST(
       );
     }
 
+
     /*
-     * =========================
      * RAZORPAY
-     * =========================
      */
 
     const razorpay =
       new Razorpay({
-        key_id:
-          keyId,
-
-        key_secret:
-          keySecret,
+        key_id: keyId,
+        key_secret: keySecret,
       });
 
+
     /*
-     * =========================
      * MORYA ORDER ID
-     * =========================
      */
 
     const moryaOrderId =
       `MGU-${Date.now()}`;
 
+
     /*
-     * =========================
      * RAZORPAY AMOUNT
-     * =========================
      */
 
     const amountInPaise =
@@ -322,10 +317,9 @@ export async function POST(
         total * 100
       );
 
+
     /*
-     * =========================
-     * CREATE ONE RAZORPAY ORDER
-     * =========================
+     * CREATE RAZORPAY ORDER
      */
 
     const razorpayOrder =
@@ -346,10 +340,9 @@ export async function POST(
         }
       );
 
+
     /*
-     * =========================
      * SAVE LOCAL ORDER
-     * =========================
      */
 
     const orders =
@@ -394,10 +387,9 @@ export async function POST(
       orders
     );
 
+
     /*
-     * =========================
-     * RETURN TO BROWSER
-     * =========================
+     * RETURN
      */
 
     return NextResponse.json(
@@ -436,14 +428,17 @@ export async function POST(
         status: 201,
       }
     );
+
   } catch (error: any) {
+
     console.error(
       "POST /api/orders error:",
       error
     );
 
     const message =
-      error?.error?.description ||
+      error?.error
+        ?.description ||
       error?.description ||
       error?.message;
 

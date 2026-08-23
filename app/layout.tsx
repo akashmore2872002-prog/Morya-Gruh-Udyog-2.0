@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Morya Gruh Udyog",
-  description: "Homemade Snacks & Sweets",
+  title: "मोरया गृहउद्योग",
+  description:
+    "Authentic homemade Maharashtrian snacks and sweets by मोरया गृहउद्योग.",
+
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -24,15 +20,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body>
+    <html lang="mr">
+
+      <body className="min-h-screen">
+
         <CartProvider>
           {children}
         </CartProvider>
+
       </body>
+
     </html>
   );
 }

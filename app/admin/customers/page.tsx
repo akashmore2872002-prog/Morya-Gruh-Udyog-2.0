@@ -28,73 +28,94 @@ type Customer = {
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadCustomers() {
-      try {
-        const response = await fetch("/api/orders", {
-          cache: "no-store",
-        });
+  const loadCustomers = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-        if (!response.ok) {
-          throw new Error("Failed to load customers");
+      const response = await fetch("/api/orders", {
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error || "Failed to load customers"
+        );
+      }
+
+      // /api/orders returns the orders array directly
+      const orders: Order[] = Array.isArray(data)
+        ? data
+        : [];
+
+      const customerMap = new Map<string, Customer>();
+
+      orders.forEach((order) => {
+        const customer = order.customer;
+
+        if (!customer) return;
+
+        const phone =
+          customer.phone?.trim() || "Unknown";
+
+        if (!customerMap.has(phone)) {
+          customerMap.set(phone, {
+            name:
+              customer.name?.trim() || "Unknown",
+            phone,
+            city: customer.city || "",
+            state: customer.state || "",
+            orders: 0,
+            totalSpent: 0,
+          });
         }
 
-        const data = await response.json();
+        const existing = customerMap.get(phone)!;
 
-        const orders: Order[] = data.orders || [];
-
-        const customerMap = new Map<string, Customer>();
-
-        orders.forEach((order) => {
-          const customer = order.customer;
-
-          if (!customer) return;
-
-          const phone = customer.phone || "Unknown";
-
-          if (!customerMap.has(phone)) {
-            customerMap.set(phone, {
-              name: customer.name || "Unknown",
-              phone,
-              city: customer.city || "",
-              state: customer.state || "",
-              orders: 0,
-              totalSpent: 0,
-            });
-          }
-
-          const existing = customerMap.get(phone)!;
-
-          existing.orders += 1;
-          existing.totalSpent += Number(order.total || 0);
-        });
-
-        setCustomers(
-          Array.from(customerMap.values())
+        existing.orders += 1;
+        existing.totalSpent += Number(
+          order.total || 0
         );
-      } catch (error) {
-        console.error(
-          "Customer loading error:",
-          error
-        );
-      } finally {
-        setLoading(false);
-      }
+      });
+
+      setCustomers(
+        Array.from(customerMap.values())
+      );
+    } catch (error) {
+      console.error(
+        "Customer loading error:",
+        error
+      );
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Failed to load customers"
+      );
+    } finally {
+      setLoading(false);
     }
+  };
 
+  useEffect(() => {
     loadCustomers();
   }, []);
 
   const totalCustomers = customers.length;
 
   const totalOrders = customers.reduce(
-    (sum, customer) => sum + customer.orders,
+    (sum, customer) =>
+      sum + customer.orders,
     0
   );
 
   const totalRevenue = customers.reduce(
-    (sum, customer) => sum + customer.totalSpent,
+    (sum, customer) =>
+      sum + customer.totalSpent,
     0
   );
 
@@ -138,17 +159,57 @@ export default function CustomersPage() {
 
       <section className="max-w-7xl mx-auto px-5 py-10">
 
-        <div>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#7b1e1e]">
-            Customers
-          </h1>
+          <div>
 
-          <p className="mt-2 text-gray-500">
-            View customers and their order history.
-          </p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#7b1e1e]">
+              Customers
+            </h1>
+
+            <p className="mt-2 text-gray-500">
+              View customers and their order history.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            onClick={loadCustomers}
+            disabled={loading}
+            className="bg-[#7b1e1e] text-white px-5 py-3 rounded-full font-bold hover:bg-[#5e1515] transition disabled:opacity-50"
+          >
+            ↻ Refresh
+          </button>
 
         </div>
+
+
+        {/* ERROR */}
+
+        {error && (
+
+          <div className="mt-6 bg-red-50 border border-red-200 rounded-2xl p-5 text-red-700">
+
+            <p className="font-bold">
+              Unable to load customers
+            </p>
+
+            <p className="mt-1 text-sm">
+              {error}
+            </p>
+
+            <button
+              type="button"
+              onClick={loadCustomers}
+              className="mt-4 bg-red-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-red-700"
+            >
+              Try Again
+            </button>
+
+          </div>
+
+        )}
 
 
         {/* SUMMARY */}
@@ -188,7 +249,7 @@ export default function CustomersPage() {
             </p>
 
             <p className="mt-2 text-3xl font-extrabold text-green-600">
-              ₹{totalRevenue}
+              ₹{totalRevenue.toLocaleString("en-IN")}
             </p>
 
           </div>
@@ -212,7 +273,13 @@ export default function CustomersPage() {
           {loading ? (
 
             <div className="p-10 text-center text-gray-500">
-              Loading customers...
+              <div className="text-4xl animate-pulse">
+                👥
+              </div>
+
+              <p className="mt-3">
+                Loading customers...
+              </p>
             </div>
 
           ) : customers.length === 0 ? (
@@ -314,7 +381,10 @@ export default function CustomersPage() {
 
 
                       <td className="px-6 py-5 font-extrabold text-green-600">
-                        ₹{customer.totalSpent}
+                        ₹
+                        {customer.totalSpent.toLocaleString(
+                          "en-IN"
+                        )}
                       </td>
 
                     </tr>

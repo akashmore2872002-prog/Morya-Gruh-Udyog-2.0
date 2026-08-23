@@ -1,61 +1,26 @@
-import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { NextRequest, NextResponse } from "next/server";
+import Razorpay from "razorpay";
 
-const dataDir =
-  path.join(
-    process.cwd(),
-    "order-data"
-  );
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID!,
+  key_secret: process.env.RAZORPAY_KEY_SECRET!,
+});
 
-const dataFile =
-  path.join(
-    dataDir,
-    "orders.json"
-  );
-
-function getOrders(): any[] {
-  if (
-    !fs.existsSync(dataFile)
-  ) {
-    return [];
-  }
-
+export async function POST(request: NextRequest) {
   try {
-    const data =
-      fs.readFileSync(
-        dataFile,
-        "utf8"
-      );
+    const body = await request.json();
 
-    const parsed =
-      JSON.parse(data);
+    const {
+      orderId,
+      amount,
+      currency = "INR",
+    } = body;
 
-    return Array.isArray(
-      parsed
-    )
-      ? parsed
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-export async function POST(
-  request: Request
-) {
-  try {
-    const body =
-      await request.json();
-
-    const orderId =
-      body.orderId;
-
+    // Validate internal order ID
     if (!orderId) {
       return NextResponse.json(
         {
-          error:
-            "Order ID is required.",
+          error: "Order ID is required.",
         },
         {
           status: 400,
@@ -63,35 +28,14 @@ export async function POST(
       );
     }
 
-    const orders =
-      getOrders();
-
-    const order =
-      orders.find(
-        (item) =>
-          item.id ===
-          orderId
-      );
-
-    if (!order) {
-      return NextResponse.json(
-        {
-          error:
-            "Morya order not found.",
-        },
-        {
-          status: 404,
-        }
-      );
-    }
-
+    // Validate amount
     if (
-      !order.razorpayOrderId
+      typeof amount !== "number" ||
+      amount <= 0
     ) {
       return NextResponse.json(
         {
-          error:
-            "Razorpay order is not attached to this Morya order.",
+          error: "Invalid payment amount.",
         },
         {
           status: 400,
@@ -99,78 +43,45 @@ export async function POST(
       );
     }
 
-    if (
-      order.paymentStatus ===
-      "paid"
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "This order has already been paid.",
-        },
-        {
-          status: 400,
-        }
-      );
-    }
+    // Convert rupees → paise
+    const amountInPaise = Math.round(
+      amount * 100
+    );
 
-    const keyId =
-      process.env
-        .RAZORPAY_KEY_ID;
-
-    if (!keyId) {
-      return NextResponse.json(
-        {
-          error:
-            "Razorpay credentials are not configured.",
-        },
-        {
-          status: 500,
-        }
-      );
-    }
-
-    /*
-     * This endpoint NO LONGER creates
-     * another Razorpay order.
-     *
-     * It only returns the existing
-     * Razorpay order attached to the
-     * Morya order.
-     */
+    // Create Razorpay order
+    const razorpayOrder =
+      await razorpay.orders.create({
+        amount: amountInPaise,
+        currency,
+        receipt: orderId,
+      });
 
     return NextResponse.json({
       success: true,
 
-      moryaOrderId:
-        order.id,
+      orderId,
 
-      keyId,
+      razorpayOrderId:
+        razorpayOrder.id,
 
-      razorpayOrder: {
-        id:
-          order.razorpayOrderId,
+      amount: razorpayOrder.amount,
 
-        amount:
-          Math.round(
-            Number(order.total) *
-              100
-          ),
+      currency:
+        razorpayOrder.currency,
 
-        currency:
-          "INR",
-      },
+      keyId:
+        process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
     console.error(
-      "POST /api/payment/create-order error:",
+      "Create Razorpay order error:",
       error
     );
 
     return NextResponse.json(
       {
         error:
-          "Unable to load Razorpay order.",
+          "Unable to create payment order.",
       },
       {
         status: 500,

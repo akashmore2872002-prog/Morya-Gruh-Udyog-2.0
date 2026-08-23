@@ -1,401 +1,478 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { useCart } from "@/context/CartContext";
+import { useState } from "react";
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const { cart } = useCart();
 
-  useEffect(() => {
-    const updateCartCount = () => {
-      try {
-        const savedCart = localStorage.getItem("cart");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-        if (!savedCart) {
-          setCartCount(0);
-          return;
-        }
+  /*
+   * Total quantity of products in cart
+   *
+   * Example:
+   * Chakli × 2
+   * Ladoo × 1
+   *
+   * Cart count = 3
+   */
 
-        const cart = JSON.parse(savedCart);
+  const cartCount = cart.reduce(
+    (total, item) =>
+      total + Number(item.quantity),
+    0
+  );
 
-        const count = cart.reduce(
-          (total: number, item: { quantity?: number }) =>
-            total + (item.quantity || 0),
-          0
-        );
-
-        setCartCount(count);
-      } catch {
-        setCartCount(0);
-      }
-    };
-
-    updateCartCount();
-
-    window.addEventListener("storage", updateCartCount);
-
-    return () => {
-      window.removeEventListener("storage", updateCartCount);
-    };
-  }, []);
-
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
-
-  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const query = searchQuery.trim();
-
-    if (!query) {
-      window.location.href = "/#products";
-      return;
-    }
-
-    window.location.href = `/?search=${encodeURIComponent(
-      query
-    )}#products`;
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
   };
 
   return (
-    <>
-      {/* Top Announcement Bar */}
+    <motion.nav
+      initial={{
+        opacity: 0,
+        y: -25,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+      }}
+      transition={{
+        duration: 0.6,
+        ease: "easeOut",
+      }}
+      className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm"
+    >
 
-      <div className="bg-[#7b1e1e] text-white text-center text-sm py-2 px-4">
-        <p>
-          Homemade Maharashtrian Taste ❤️ &nbsp; | &nbsp; Freshly Prepared
-        </p>
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
 
+        {/* =========================
+            MAIN NAVBAR
+        ========================= */}
 
-      {/* Main Navbar */}
+        <div className="min-h-20 flex items-center justify-between">
 
-      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm">
+          {/* =========================
+              BRAND
+          ========================= */}
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="group"
+            onClick={closeMobileMenu}
+          >
 
-          <div className="min-h-20 flex items-center justify-between gap-4">
-
-            {/* Logo */}
-
-            <Link
-              href="/"
-              onClick={closeMenu}
-              className="flex items-center gap-3 shrink-0"
+            <motion.div
+              whileHover={{
+                scale: 1.03,
+              }}
+              transition={{
+                duration: 0.2,
+              }}
+              className="flex items-center gap-2.5 sm:gap-3"
             >
 
-              <div className="w-11 h-11 rounded-full bg-[#7b1e1e] flex items-center justify-center text-white font-bold text-lg">
-                M
+              {/* LOGO */}
+
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden shrink-0">
+
+                <Image
+                  src="/logo.png"
+                  alt="मोरया गृहउद्योग"
+                  width={48}
+                  height={48}
+                  className="w-full h-full object-cover"
+                />
+
               </div>
+
+
+              {/* BRAND NAME */}
 
               <div className="leading-tight">
 
-                <p className="text-lg sm:text-xl font-extrabold text-[#7b1e1e]">
-                  Morya
-                </p>
+                <div className="text-lg sm:text-xl lg:text-2xl font-extrabold text-[#7b1e1e] group-hover:text-[#5e1515] transition">
 
-                <p className="text-xs sm:text-sm font-semibold text-gray-600">
-                  Gruh Udyog
-                </p>
+                  मोरया गृहउद्योग
+
+                </div>
+
+                <div className="text-[9px] sm:text-[10px] lg:text-xs tracking-[0.15em] sm:tracking-[0.18em] text-gray-500 uppercase mt-1">
+
+                  Homemade With Love
+
+                </div>
 
               </div>
 
-            </Link>
+            </motion.div>
+
+          </Link>
 
 
-            {/* Desktop Navigation */}
+          {/* =========================
+              DESKTOP MENU
+          ========================= */}
 
-            <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-7">
 
-              <Link
-                href="/"
-                className="text-gray-700 font-medium hover:text-[#7b1e1e] transition"
-              >
-                Home
-              </Link>
+            <NavLink href="/">
+              Home
+            </NavLink>
 
-              <Link
-                href="/#products"
-                className="text-gray-700 font-medium hover:text-[#7b1e1e] transition"
-              >
-                Shop
-              </Link>
+            <NavLink href="/#products">
+              Products
+            </NavLink>
 
-              <Link
-                href="/#categories"
-                className="text-gray-700 font-medium hover:text-[#7b1e1e] transition"
-              >
-                Categories
-              </Link>
+            <NavLink href="/#about">
+              About
+            </NavLink>
 
-              <Link
-                href="/#about"
-                className="text-gray-700 font-medium hover:text-[#7b1e1e] transition"
-              >
-                About
-              </Link>
-
-              <Link
-                href="/#contact"
-                className="text-gray-700 font-medium hover:text-[#7b1e1e] transition"
-              >
-                Contact
-              </Link>
-
-            </div>
+            <NavLink href="/#contact">
+              Contact
+            </NavLink>
 
 
-            {/* Desktop Right Actions */}
+            {/* =========================
+                CART BUTTON
+            ========================= */}
 
-            <div className="hidden md:flex items-center gap-3">
-
-              {/* Search */}
-
-              {searchOpen ? (
-
-                <form
-                  onSubmit={handleSearch}
-                  className="flex items-center"
-                >
-
-                  <div className="relative">
-
-                    <input
-                      autoFocus
-                      type="search"
-                      value={searchQuery}
-                      onChange={(event) =>
-                        setSearchQuery(event.target.value)
-                      }
-                      placeholder="Search products..."
-                      className="w-52 h-10 rounded-full border border-[#eadfd5] bg-[#fffdf8] pl-10 pr-10 outline-none text-sm focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
-                    />
-
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2">
-                      🔍
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#7b1e1e]"
-                      aria-label="Close search"
-                    >
-                      ×
-                    </button>
-
-                  </div>
-
-                </form>
-
-              ) : (
-
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  aria-label="Search products"
-                  className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#fff8e8] transition text-xl"
-                >
-                  🔍
-                </button>
-
-              )}
-
-
-              {/* Wishlist */}
-
-              <button
-                type="button"
-                aria-label="Wishlist"
-                className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#fff8e8] transition text-xl"
-              >
-                ♡
-              </button>
-
-
-              {/* Cart */}
+            <motion.div
+              whileHover={{
+                scale: 1.05,
+              }}
+              whileTap={{
+                scale: 0.95,
+              }}
+            >
 
               <Link
                 href="/cart"
-                aria-label="Shopping Cart"
-                className="relative w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#fff8e8] transition text-xl"
+                className="relative bg-[#7b1e1e] text-white px-5 py-2.5 rounded-full font-bold hover:bg-[#5e1515] transition shadow-sm inline-flex items-center gap-2"
               >
+
                 🛒
 
+                <span>
+                  Cart
+                </span>
+
+
+                {/* CART COUNT */}
+
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-[#d4a017] text-white text-xs font-bold rounded-full flex items-center justify-center">
-                    {cartCount > 99 ? "99+" : cartCount}
-                  </span>
+
+                  <motion.span
+                    key={cartCount}
+                    initial={{
+                      scale: 0,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      scale: 1,
+                      opacity: 1,
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 500,
+                      damping: 20,
+                    }}
+                    className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-xs font-extrabold flex items-center justify-center"
+                  >
+
+                    {cartCount}
+
+                  </motion.span>
+
                 )}
 
               </Link>
 
-
-              {/* Shop Now */}
-
-              <Link
-                href="/#products"
-                className="ml-2 bg-[#7b1e1e] text-white px-5 py-2.5 rounded-full font-semibold hover:bg-[#5e1515] transition"
-              >
-                Shop Now
-              </Link>
-
-            </div>
-
-
-            {/* Mobile Actions */}
-
-            <div className="flex md:hidden items-center gap-2">
-
-              {/* Mobile Search */}
-
-              <button
-                type="button"
-                onClick={() => setSearchOpen(!searchOpen)}
-                aria-label="Search products"
-                className="w-10 h-10 flex items-center justify-center text-xl"
-              >
-                🔍
-              </button>
-
-
-              {/* Mobile Cart */}
-
-              <Link
-                href="/cart"
-                aria-label="Shopping Cart"
-                className="relative w-10 h-10 flex items-center justify-center text-xl"
-              >
-                🛒
-
-                {cartCount > 0 && (
-                  <span className="absolute top-0 right-0 min-w-5 h-5 px-1 bg-[#d4a017] text-white text-xs font-bold rounded-full flex items-center justify-center">
-                    {cartCount > 99 ? "99+" : cartCount}
-                  </span>
-                )}
-
-              </Link>
-
-
-              {/* Menu */}
-
-              <button
-                type="button"
-                aria-label="Open menu"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="w-10 h-10 flex items-center justify-center text-2xl text-[#7b1e1e]"
-              >
-                {menuOpen ? "✕" : "☰"}
-              </button>
-
-            </div>
+            </motion.div>
 
           </div>
 
 
-          {/* Mobile Search Bar */}
+          {/* =========================
+              MOBILE CONTROLS
+          ========================= */}
 
-          {searchOpen && (
-            <div className="md:hidden pb-4">
+          <div className="md:hidden flex items-center gap-2">
 
-              <form onSubmit={handleSearch}>
+            {/* MOBILE CART */}
 
-                <div className="relative">
+            <Link
+              href="/cart"
+              aria-label="Shopping Cart"
+              className="relative w-11 h-11 rounded-full bg-[#fff8e8] text-[#7b1e1e] flex items-center justify-center text-xl"
+            >
 
-                  <input
-                    autoFocus
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) =>
-                      setSearchQuery(event.target.value)
-                    }
-                    placeholder="Search products..."
-                    className="w-full h-12 rounded-full border border-[#eadfd5] bg-[#fffdf8] pl-12 pr-5 outline-none text-sm focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
-                  />
+              🛒
 
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2">
-                    🔍
-                  </span>
+              {cartCount > 0 && (
 
-                </div>
-
-              </form>
-
-            </div>
-          )}
-
-
-          {/* Mobile Menu */}
-
-          {menuOpen && (
-            <div className="lg:hidden border-t border-gray-200 py-5">
-
-              <div className="flex flex-col gap-1">
-
-                <Link
-                  href="/"
-                  onClick={closeMenu}
-                  className="px-4 py-3 rounded-lg font-medium text-gray-700 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
+                <motion.span
+                  key={cartCount}
+                  initial={{
+                    scale: 0,
+                  }}
+                  animate={{
+                    scale: 1,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 500,
+                    damping: 20,
+                  }}
+                  className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-[10px] font-extrabold flex items-center justify-center border-2 border-white"
                 >
-                  Home
-                </Link>
 
-                <Link
-                  href="/#products"
-                  onClick={closeMenu}
-                  className="px-4 py-3 rounded-lg font-medium text-gray-700 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
-                >
-                  Shop
-                </Link>
+                  {cartCount}
 
-                <Link
-                  href="/#categories"
-                  onClick={closeMenu}
-                  className="px-4 py-3 rounded-lg font-medium text-gray-700 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
-                >
-                  Categories
-                </Link>
+                </motion.span>
 
-                <Link
-                  href="/#about"
-                  onClick={closeMenu}
-                  className="px-4 py-3 rounded-lg font-medium text-gray-700 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
-                >
-                  About
-                </Link>
+              )}
 
-                <Link
-                  href="/#contact"
-                  onClick={closeMenu}
-                  className="px-4 py-3 rounded-lg font-medium text-gray-700 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
-                >
-                  Contact
-                </Link>
+            </Link>
 
-                <Link
-                  href="/#products"
-                  onClick={closeMenu}
-                  className="mt-3 text-center bg-[#7b1e1e] text-white py-3 rounded-full font-semibold"
-                >
-                  Shop Now
-                </Link>
 
-              </div>
+            {/* MOBILE MENU BUTTON */}
 
-            </div>
-          )}
+            <motion.button
+              type="button"
+              whileTap={{
+                scale: 0.9,
+              }}
+              onClick={() =>
+                setMobileMenuOpen(
+                  !mobileMenuOpen
+                )
+              }
+              aria-label={
+                mobileMenuOpen
+                  ? "Close menu"
+                  : "Open menu"
+              }
+              aria-expanded={
+                mobileMenuOpen
+              }
+              className="w-11 h-11 rounded-full bg-[#7b1e1e] text-white flex items-center justify-center"
+            >
+
+              {mobileMenuOpen ? (
+
+                <span className="text-2xl leading-none">
+                  ×
+                </span>
+
+              ) : (
+
+                <span className="text-xl leading-none">
+                  ☰
+                </span>
+
+              )}
+
+            </motion.button>
+
+          </div>
 
         </div>
 
-      </nav>
-    </>
+
+        {/* =========================
+            MOBILE MENU
+        ========================= */}
+
+        <AnimatePresence>
+
+          {mobileMenuOpen && (
+
+            <motion.div
+              initial={{
+                opacity: 0,
+                height: 0,
+              }}
+              animate={{
+                opacity: 1,
+                height: "auto",
+              }}
+              exit={{
+                opacity: 0,
+                height: 0,
+              }}
+              transition={{
+                duration: 0.25,
+                ease: "easeInOut",
+              }}
+              className="md:hidden overflow-hidden"
+            >
+
+              <div className="pb-5 pt-2">
+
+                <div className="bg-[#fffaf0] rounded-2xl border border-[#ead9ad] p-3 shadow-sm">
+
+                  {/* HOME */}
+
+                  <MobileNavLink
+                    href="/"
+                    onClick={closeMobileMenu}
+                  >
+                    🏠
+                    <span>
+                      Home
+                    </span>
+                  </MobileNavLink>
+
+
+                  {/* PRODUCTS */}
+
+                  <MobileNavLink
+                    href="/#products"
+                    onClick={closeMobileMenu}
+                  >
+                    🛍️
+                    <span>
+                      Products
+                    </span>
+                  </MobileNavLink>
+
+
+                  {/* ABOUT */}
+
+                  <MobileNavLink
+                    href="/#about"
+                    onClick={closeMobileMenu}
+                  >
+                    ❤️
+                    <span>
+                      About
+                    </span>
+                  </MobileNavLink>
+
+
+                  {/* CONTACT */}
+
+                  <MobileNavLink
+                    href="/#contact"
+                    onClick={closeMobileMenu}
+                  >
+                    📞
+                    <span>
+                      Contact
+                    </span>
+                  </MobileNavLink>
+
+
+                  {/* CART */}
+
+                  <Link
+                    href="/cart"
+                    onClick={closeMobileMenu}
+                    className="mt-2 flex items-center justify-between bg-[#7b1e1e] text-white px-5 py-3.5 rounded-xl font-bold"
+                  >
+
+                    <div className="flex items-center gap-3">
+
+                      <span className="text-xl">
+                        🛒
+                      </span>
+
+                      <span>
+                        Shopping Cart
+                      </span>
+
+                    </div>
+
+
+                    {cartCount > 0 && (
+
+                      <span className="min-w-[26px] h-[26px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-xs font-extrabold flex items-center justify-center">
+
+                        {cartCount}
+
+                      </span>
+
+                    )}
+
+                  </Link>
+
+                </div>
+
+              </div>
+
+            </motion.div>
+
+          )}
+
+        </AnimatePresence>
+
+      </div>
+
+    </motion.nav>
+  );
+}
+
+
+/* =================================
+   DESKTOP NAV LINK
+================================= */
+
+function NavLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      whileHover={{
+        y: -2,
+      }}
+      transition={{
+        duration: 0.2,
+      }}
+    >
+
+      <Link
+        href={href}
+        className="font-semibold text-gray-700 hover:text-[#7b1e1e] transition"
+      >
+        {children}
+      </Link>
+
+    </motion.div>
+  );
+}
+
+
+/* =================================
+   MOBILE NAV LINK
+================================= */
+
+function MobileNavLink({
+  href,
+  children,
+  onClick,
+}: {
+  href: string;
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className="flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-gray-700 hover:bg-white hover:text-[#7b1e1e] transition"
+    >
+
+      {children}
+
+    </Link>
   );
 }

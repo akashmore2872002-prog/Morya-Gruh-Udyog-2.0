@@ -48,9 +48,9 @@ export default function Reviews() {
 
   if (loading) {
     return (
-      <section className="bg-white py-16 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-gray-500">
+      <section className="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-7xl text-center">
+          <p className="text-sm text-gray-500 sm:text-base">
             Loading customer reviews...
           </p>
         </div>
@@ -61,22 +61,25 @@ export default function Reviews() {
   return (
     <section
       id="reviews"
-      className="bg-white py-16 sm:py-20 px-5 sm:px-8"
+      className="overflow-hidden bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl">
 
-        {/* Heading */}
-        <div className="text-center max-w-3xl mx-auto">
+        {/* =====================================================
+            HEADING
+        ===================================================== */}
 
-          <p className="text-[#d4a017] font-semibold uppercase tracking-[0.2em] text-sm">
+        <div className="mx-auto max-w-3xl text-center">
+
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d4a017] sm:text-sm sm:tracking-[0.2em]">
             Loved By Our Customers
           </p>
 
-          <h2 className="mt-2 text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#7b1e1e]">
+          <h2 className="mt-2 text-3xl font-extrabold leading-tight text-[#7b1e1e] sm:text-4xl md:text-5xl">
             Customer Reviews
           </h2>
 
-          <p className="mt-4 text-gray-600 text-base sm:text-lg">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-gray-600 sm:mt-4 sm:text-base sm:leading-relaxed lg:text-lg">
             Real experiences from customers who have tasted
             Morya Gruh Udyog.
           </p>
@@ -84,104 +87,144 @@ export default function Reviews() {
         </div>
 
 
-        {/* Empty State */}
-        {reviews.length === 0 ? (
-          <div className="mt-12 max-w-xl mx-auto text-center bg-[#fff8e8] rounded-2xl p-8">
+        {/* =====================================================
+            EMPTY STATE
+        ===================================================== */}
 
-            <div className="text-4xl">
+        {reviews.length === 0 ? (
+
+          <div className="mx-auto mt-8 w-full max-w-xl rounded-2xl bg-[#fff8e8] p-6 text-center sm:mt-12 sm:p-8">
+
+            <div className="text-4xl sm:text-5xl">
               ⭐
             </div>
 
-            <h3 className="mt-4 text-xl font-bold text-[#7b1e1e]">
+            <h3 className="mt-4 text-lg font-bold text-[#7b1e1e] sm:text-xl">
               Be the first to review Morya!
             </h3>
 
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-sm leading-6 text-gray-600 sm:text-base">
               Your feedback helps us serve you better.
             </p>
 
           </div>
+
         ) : (
 
-          /* Review Cards */
-          <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          /* =====================================================
+             REVIEW CARDS
+          ===================================================== */
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
 
             {reviews.map((review) => (
 
               <article
                 key={review.id}
-                className="relative bg-[#fffdf8] border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-gray-100 bg-[#fffdf8] p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6"
               >
 
-                {/* Quote */}
-                <div className="absolute top-5 right-6 text-5xl text-[#d4a017]/20 font-serif">
+                {/* =================================================
+                    QUOTE
+                ================================================= */}
+
+                <div className="pointer-events-none absolute right-4 top-3 font-serif text-4xl leading-none text-[#d4a017]/20 sm:right-6 sm:top-5 sm:text-5xl">
                   “
                 </div>
 
 
-                {/* Rating */}
-                <div className="flex items-center gap-1">
+                {/* =================================================
+                    RATING
+                ================================================= */}
 
-                  <span className="text-[#d4a017] text-lg tracking-wide">
-                    {"★".repeat(Math.max(0, Math.min(5, review.rating)))}
+                <div className="relative flex items-center gap-1">
+
+                  <span className="text-base tracking-wide text-[#d4a017] sm:text-lg">
+                    {"★".repeat(
+                      Math.max(
+                        0,
+                        Math.min(5, review.rating)
+                      )
+                    )}
                   </span>
 
                 </div>
 
 
-                {/* Title */}
+                {/* =================================================
+                    TITLE
+                ================================================= */}
+
                 {review.title && (
-                  <h3 className="mt-4 text-lg font-bold text-[#7b1e1e]">
+                  <h3 className="relative mt-3 break-words text-base font-bold leading-6 text-[#7b1e1e] sm:mt-4 sm:text-lg">
                     {review.title}
                   </h3>
                 )}
 
 
-                {/* Product */}
+                {/* =================================================
+                    PRODUCT
+                ================================================= */}
+
                 {review.product && (
-                  <p className="mt-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  <p className="mt-2 break-words text-[10px] font-semibold uppercase tracking-wide text-gray-500 sm:text-xs">
                     {review.product}
                   </p>
                 )}
 
 
-                {/* Feedback */}
-                <p className="mt-4 text-gray-700 leading-relaxed">
+                {/* =================================================
+                    FEEDBACK
+                ================================================= */}
+
+                <p className="mt-4 break-words text-sm leading-6 text-gray-700 sm:text-base sm:leading-7">
                   "{review.feedback}"
                 </p>
 
 
-                {/* Customer */}
-                <div className="mt-6 pt-5 border-t border-gray-200 flex items-center justify-between gap-3">
+                {/* =================================================
+                    CUSTOMER
+                ================================================= */}
 
-                  <div>
+                <div className="mt-auto pt-5">
 
-                    <p className="font-bold text-gray-800">
-                      {review.name}
-                    </p>
+                  <div className="flex flex-col gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
 
-                    {review.city && (
-                      <p className="text-sm text-gray-500">
-                        📍 {review.city}
+                    <div className="min-w-0">
+
+                      <p className="break-words text-sm font-bold text-gray-800 sm:text-base">
+                        {review.name}
                       </p>
+
+                      {review.city && (
+                        <p className="mt-1 break-words text-xs text-gray-500 sm:text-sm">
+                          📍 {review.city}
+                        </p>
+                      )}
+
+                    </div>
+
+
+                    {/* VERIFIED */}
+
+                    {review.verified && (
+                      <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-[10px] font-semibold text-green-700 sm:px-3 sm:text-xs">
+                        ✓ Verified
+                      </span>
                     )}
 
                   </div>
 
 
-                  {review.verified && (
-                    <span className="shrink-0 bg-green-50 text-green-700 border border-green-200 px-3 py-1 rounded-full text-xs font-semibold">
-                      ✓ Verified
-                    </span>
-                  )}
+                  {/* =================================================
+                      DATE
+                  ================================================= */}
+
+                  <p className="mt-3 text-[10px] text-gray-400 sm:text-xs">
+                    {review.date}
+                  </p>
 
                 </div>
-
-
-                {/* Date */}
-                <p className="mt-4 text-xs text-gray-400">
-                  {review.date}
-                </p>
 
               </article>
 

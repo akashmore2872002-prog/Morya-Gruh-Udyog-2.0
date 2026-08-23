@@ -59,53 +59,67 @@ const statusOptions = [
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [selected, setSelected] = useState<Order | null>(null);
+  const [selected, setSelected] =
+    useState<Order | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
-
   const [error, setError] = useState("");
 
   const loadOrders = async () => {
     try {
       setError("");
 
-      const response = await fetch("/api/orders", {
-        cache: "no-store",
-      });
+      const response = await fetch(
+        "/api/orders",
+        {
+          cache: "no-store",
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.error || "Unable to load orders"
+          data?.error ||
+            "Unable to load orders"
         );
       }
 
-      if (!Array.isArray(data)) {
-        throw new Error(
-          "Invalid orders data received"
-        );
-      }
+      const ordersData: Order[] =
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data?.orders)
+          ? data.orders
+          : [];
 
-      const reversed = [...data].reverse();
+      const reversed = [
+        ...ordersData,
+      ].reverse();
 
       setOrders(reversed);
 
-      setSelected((currentSelected) => {
-        if (currentSelected) {
-          const updatedOrder = reversed.find(
-            (order) =>
-              order.id === currentSelected.id
-          );
+      setSelected(
+        (currentSelected) => {
+          if (currentSelected) {
+            const updatedOrder =
+              reversed.find(
+                (order) =>
+                  order.id ===
+                  currentSelected.id
+              );
 
-          return updatedOrder || currentSelected;
+            return (
+              updatedOrder ||
+              currentSelected
+            );
+          }
+
+          return reversed.length > 0
+            ? reversed[0]
+            : null;
         }
-
-        return reversed.length > 0
-          ? reversed[0]
-          : null;
-      });
+      );
     } catch (error) {
       console.error(
         "Unable to load orders:",
@@ -137,11 +151,10 @@ export default function AdminOrdersPage() {
         "/api/orders/status",
         {
           method: "POST",
-
           headers: {
-            "Content-Type": "application/json",
+            "Content-Type":
+              "application/json",
           },
-
           body: JSON.stringify({
             id,
             orderStatus: status,
@@ -149,16 +162,19 @@ export default function AdminOrdersPage() {
         }
       );
 
-      const data = await response.json();
+      const data =
+        await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.error ||
+          data?.error ||
             "Unable to update order status"
         );
       }
 
-      setSelected(data.order);
+      if (data?.order) {
+        setSelected(data.order);
+      }
 
       await loadOrders();
     } catch (error) {
@@ -177,15 +193,16 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const formatDate = (date: string) => {
+  const formatDate = (
+    date: string
+  ) => {
     try {
-      return new Date(date).toLocaleString(
-        "en-IN",
-        {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }
-      );
+      return new Date(
+        date
+      ).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
     } catch {
       return date;
     }
@@ -248,25 +265,35 @@ export default function AdminOrdersPage() {
       </header>
 
 
-      {/* MAIN CONTENT */}
+      {/* MAIN */}
 
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-8">
 
-        {/* PAGE TITLE */}
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
 
-        <div className="mb-8">
+          <div>
 
-          <p className="text-sm uppercase tracking-wider text-[#d4a017] font-bold">
-            Store Management
-          </p>
+            <p className="text-sm uppercase tracking-wider text-[#d4a017] font-bold">
+              Store Management
+            </p>
 
-          <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-[#7b1e1e]">
-            Orders
-          </h1>
+            <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-[#7b1e1e]">
+              Orders
+            </h1>
 
-          <p className="mt-2 text-gray-500">
-            View and manage customer orders.
-          </p>
+            <p className="mt-2 text-gray-500">
+              View and manage customer orders.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            onClick={loadOrders}
+            className="bg-[#7b1e1e] text-white px-5 py-3 rounded-full font-bold hover:bg-[#5e1515] transition"
+          >
+            ↻ Refresh
+          </button>
 
         </div>
 
@@ -303,7 +330,6 @@ export default function AdminOrdersPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 
           <div className="bg-white rounded-2xl shadow-sm p-5">
-
             <p className="text-sm text-gray-500">
               Total Orders
             </p>
@@ -311,62 +337,51 @@ export default function AdminOrdersPage() {
             <p className="mt-2 text-3xl font-extrabold text-[#7b1e1e]">
               {orders.length}
             </p>
-
           </div>
 
 
           <div className="bg-white rounded-2xl shadow-sm p-5">
-
             <p className="text-sm text-gray-500">
               New Orders
             </p>
 
             <p className="mt-2 text-3xl font-extrabold text-blue-600">
-              {
-                orders.filter(
-                  (order) =>
-                    order.orderStatus === "new"
-                ).length
-              }
+              {orders.filter(
+                (order) =>
+                  order.orderStatus ===
+                  "new"
+              ).length}
             </p>
-
           </div>
 
 
           <div className="bg-white rounded-2xl shadow-sm p-5">
-
             <p className="text-sm text-gray-500">
               Pending Payment
             </p>
 
             <p className="mt-2 text-3xl font-extrabold text-orange-500">
-              {
-                orders.filter(
-                  (order) =>
-                    order.paymentStatus ===
-                    "pending"
-                ).length
-              }
+              {orders.filter(
+                (order) =>
+                  order.paymentStatus ===
+                  "pending"
+              ).length}
             </p>
-
           </div>
 
 
           <div className="bg-white rounded-2xl shadow-sm p-5">
-
             <p className="text-sm text-gray-500">
               Paid Orders
             </p>
 
             <p className="mt-2 text-3xl font-extrabold text-green-600">
-              {
-                orders.filter(
-                  (order) =>
-                    order.paymentStatus === "paid"
-                ).length
-              }
+              {orders.filter(
+                (order) =>
+                  order.paymentStatus ===
+                  "paid"
+              ).length}
             </p>
-
           </div>
 
         </div>
@@ -387,8 +402,7 @@ export default function AdminOrdersPage() {
             </h2>
 
             <p className="mt-3 text-gray-500">
-              Customer orders will appear here
-              once they place an order.
+              Customer orders will appear here once they place an order.
             </p>
 
           </div>
@@ -420,69 +434,82 @@ export default function AdminOrdersPage() {
 
               <div className="max-h-[700px] overflow-y-auto">
 
-                {orders.map((order) => (
+                {orders.map(
+                  (order) => (
 
-                  <button
-                    key={order.id}
-                    type="button"
-                    onClick={() =>
-                      setSelected(order)
-                    }
-                    className={`w-full text-left p-5 border-b hover:bg-[#fff8e8] transition ${
-                      selected?.id === order.id
-                        ? "bg-[#fff8e8] border-l-4 border-l-[#7b1e1e]"
-                        : ""
-                    }`}
-                  >
+                    <button
+                      key={order.id}
+                      type="button"
+                      onClick={() =>
+                        setSelected(
+                          order
+                        )
+                      }
+                      className={`w-full text-left p-5 border-b hover:bg-[#fff8e8] transition ${
+                        selected?.id ===
+                        order.id
+                          ? "bg-[#fff8e8] border-l-4 border-l-[#7b1e1e]"
+                          : ""
+                      }`}
+                    >
 
-                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start justify-between gap-3">
 
-                      <div>
+                        <div>
 
-                        <p className="font-bold text-[#7b1e1e]">
-                          {order.id}
-                        </p>
+                          <p className="font-bold text-[#7b1e1e]">
+                            {order.id}
+                          </p>
 
-                        <p className="mt-1 text-sm font-semibold text-gray-800">
-                          {order.customer?.name ||
-                            "Customer"}
-                        </p>
+                          <p className="mt-1 text-sm font-semibold text-gray-800">
+                            {order.customer
+                              ?.name ||
+                              "Customer"}
+                          </p>
 
-                        <p className="mt-1 text-xs text-gray-500">
-                          {order.customer?.city ||
-                            ""}
-                        </p>
+                          <p className="mt-1 text-xs text-gray-500">
+                            {order.customer
+                              ?.city ||
+                              ""}
+                          </p>
 
-                      </div>
+                        </div>
 
 
-                      <div className="text-right">
+                        <div className="text-right">
 
-                        <p className="font-bold">
-                          ₹{order.total}
-                        </p>
+                          <p className="font-bold">
+                            ₹
+                            {Number(
+                              order.total ||
+                                0
+                            ).toLocaleString(
+                              "en-IN"
+                            )}
+                          </p>
 
-                        <span
-                          className={`inline-block mt-2 text-xs px-2 py-1 rounded-full ${
-                            order.paymentStatus ===
+                          <span
+                            className={`inline-block mt-2 text-xs px-2 py-1 rounded-full ${
+                              order.paymentStatus ===
+                              "paid"
+                                ? "bg-green-100 text-green-700"
+                                : "bg-orange-100 text-orange-700"
+                            }`}
+                          >
+                            {order.paymentStatus ===
                             "paid"
-                              ? "bg-green-100 text-green-700"
-                              : "bg-orange-100 text-orange-700"
-                          }`}
-                        >
-                          {order.paymentStatus ===
-                          "paid"
-                            ? "Paid"
-                            : "Pending"}
-                        </span>
+                              ? "Paid"
+                              : "Pending"}
+                          </span>
+
+                        </div>
 
                       </div>
 
-                    </div>
+                    </button>
 
-                  </button>
-
-                ))}
+                  )
+                )}
 
               </div>
 
@@ -520,23 +547,19 @@ export default function AdminOrdersPage() {
                     </div>
 
 
-                    <div>
-
-                      <span
-                        className={`inline-block px-4 py-2 rounded-full text-sm font-bold ${
-                          selected.paymentStatus ===
-                          "paid"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-orange-100 text-orange-700"
-                        }`}
-                      >
-                        {selected.paymentStatus ===
+                    <span
+                      className={`inline-block px-4 py-2 rounded-full text-sm font-bold ${
+                        selected.paymentStatus ===
                         "paid"
-                          ? "✓ Paid"
-                          : "Payment Pending"}
-                      </span>
-
-                    </div>
+                          ? "bg-green-100 text-green-700"
+                          : "bg-orange-100 text-orange-700"
+                      }`}
+                    >
+                      {selected.paymentStatus ===
+                      "paid"
+                        ? "✓ Paid"
+                        : "Payment Pending"}
+                    </span>
 
                   </div>
 
@@ -552,30 +575,28 @@ export default function AdminOrdersPage() {
                     <div className="mt-4 bg-gray-50 rounded-xl p-5 grid sm:grid-cols-2 gap-4">
 
                       <div>
-
                         <p className="text-xs text-gray-400">
                           Name
                         </p>
 
                         <p className="font-semibold">
                           {selected.customer
-                            ?.name || "-"}
+                            ?.name ||
+                            "-"}
                         </p>
-
                       </div>
 
 
                       <div>
-
                         <p className="text-xs text-gray-400">
                           Phone
                         </p>
 
                         <p className="font-semibold">
                           {selected.customer
-                            ?.phone || "-"}
+                            ?.phone ||
+                            "-"}
                         </p>
-
                       </div>
 
 
@@ -587,20 +608,25 @@ export default function AdminOrdersPage() {
 
                         <p className="font-semibold">
                           {selected.customer
-                            ?.address || "-"}
+                            ?.address ||
+                            "-"}
                         </p>
 
                         <p className="text-sm text-gray-500">
                           {selected.customer
-                            ?.city || ""}
+                            ?.city ||
+                            ""}
+
                           {selected.customer
                             ?.city &&
                           selected.customer
                             ?.state
                             ? ", "
                             : ""}
+
                           {selected.customer
-                            ?.state || ""}
+                            ?.state ||
+                            ""}
 
                           {selected.customer
                             ?.pincode
@@ -625,8 +651,11 @@ export default function AdminOrdersPage() {
 
                     <div className="mt-4 border rounded-xl overflow-hidden">
 
-                      {selected.items.map(
-                        (item, index) => (
+                      {selected.items?.map(
+                        (
+                          item,
+                          index
+                        ) => (
 
                           <div
                             key={
@@ -643,17 +672,23 @@ export default function AdminOrdersPage() {
                               </p>
 
                               <p className="text-sm text-gray-500">
-                                ₹{item.price} ×{" "}
-                                {item.quantity}
+                                ₹
+                                {item.price} ×{" "}
+                                {
+                                  item.quantity
+                                }
                               </p>
 
                             </div>
 
-
                             <p className="font-bold text-[#7b1e1e]">
                               ₹
-                              {item.price *
-                                item.quantity}
+                              {Number(
+                                item.price
+                              ) *
+                                Number(
+                                  item.quantity
+                                )}
                             </p>
 
                           </div>
@@ -675,7 +710,13 @@ export default function AdminOrdersPage() {
                     </span>
 
                     <span>
-                      ₹{selected.total}
+                      ₹
+                      {Number(
+                        selected.total ||
+                          0
+                      ).toLocaleString(
+                        "en-IN"
+                      )}
                     </span>
 
                   </div>
@@ -690,20 +731,25 @@ export default function AdminOrdersPage() {
                     </h3>
 
                     <p className="mt-1 text-sm text-gray-500">
-                      Update the customer's order
-                      progress.
+                      Update the customer's order progress.
                     </p>
 
 
                     <div className="mt-5 flex flex-wrap gap-3">
 
                       {statusOptions.map(
-                        (status) => (
+                        (
+                          status
+                        ) => (
 
                           <button
-                            key={status.value}
+                            key={
+                              status.value
+                            }
                             type="button"
-                            disabled={updating}
+                            disabled={
+                              updating
+                            }
                             onClick={() =>
                               updateOrderStatus(
                                 selected.id,
@@ -717,13 +763,16 @@ export default function AdminOrdersPage() {
                                 : "bg-gray-100 text-gray-600 hover:bg-[#fff8e8] hover:text-[#7b1e1e]"
                             }`}
                           >
-                            {status.label}
+                            {
+                              status.label
+                            }
                           </button>
 
                         )
                       )}
 
                     </div>
+
 
                     {updating && (
 
@@ -736,7 +785,7 @@ export default function AdminOrdersPage() {
                   </div>
 
 
-                  {/* PAYMENT INFORMATION */}
+                  {/* PAYMENT */}
 
                   <div className="mt-8 border-t pt-6">
 

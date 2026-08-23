@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 
 const adminSections = [
   {
@@ -39,17 +40,39 @@ export default function AdminPage() {
 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-6 flex items-center justify-between">
 
-          <div>
-            <Link
-              href="/admin"
-              className="text-2xl font-extrabold"
-            >
-              Morya Admin
+          {/* BRAND */}
+
+          <div className="flex items-center gap-3">
+
+            {/* CIRCULAR LOGO */}
+
+            <Link href="/admin">
+              <div className="w-12 h-12 rounded-full overflow-hidden shrink-0">
+                <Image
+                  src="/logo.png"
+                  alt="मोरया गृहउद्योग"
+                  width={48}
+                  height={48}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </Link>
 
-            <p className="text-sm text-white/50 mt-1">
-              Morya Gruh Udyog Management
-            </p>
+            {/* BRAND NAME */}
+
+            <div>
+              <Link
+                href="/admin"
+                className="text-2xl font-extrabold"
+              >
+                मोरया गृहउद्योग
+              </Link>
+
+              <p className="text-sm text-white/50 mt-1">
+                Morya Gruh Udyog Management
+              </p>
+            </div>
+
           </div>
 
           <Link
