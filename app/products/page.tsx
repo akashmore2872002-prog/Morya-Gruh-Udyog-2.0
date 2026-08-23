@@ -101,6 +101,7 @@ export default function ProductsPage() {
           {products.map((product) => (
 
             <ProductCard
+              id="1"
               key={product.name}
               name={product.name}
               description={product.description}

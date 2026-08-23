@@ -112,7 +112,7 @@ export default function ProductDetailPage() {
      */
 
 addToCart({
-  id: product.id,
+  id: 1,
   name: product.name,
   price: product.price,
   image: product.image,
