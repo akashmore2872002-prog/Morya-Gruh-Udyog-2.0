@@ -1,15 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { motion } from "framer-motion";
 
 interface ProductCardProps {
-  id: string;
+  id: number | string;
   name: string;
   description: string;
-  price: string;
+  price: string | number;
   image: string;
 }
 
@@ -22,43 +20,42 @@ export default function ProductCard({
 }: ProductCardProps) {
   const { addToCart } = useCart();
 
-  const [added, setAdded] = useState(false);
+  const numericId = typeof id === "string" ? Number(id) : id;
 
-  const numericPrice = Number(
-    price.replace(/[^\d.]/g, "")
-  );
+  const numericPrice =
+    typeof price === "number"
+      ? price
+      : Number(String(price).replace(/[^\d.]/g, ""));
 
   const handleAddToCart = () => {
     addToCart({
-     id: Number(id),
+      id: Number(id),
       name,
       price: numericPrice,
       image,
       quantity: 1,
     });
-
-    setAdded(true);
-
-    setTimeout(() => {
-      setAdded(false);
-    }, 1500);
   };
 
+  const whatsappMessage = encodeURIComponent(
+    `Hello Morya Gruh Udyog 👋
+
+I would like to order:
+
+Product: ${name}
+Price: ₹${numericPrice}
+
+Please confirm availability and delivery details.
+
+Thank you!`
+  );
+
+  const whatsappLink = `https://wa.me/918830042236?text=${whatsappMessage}`;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.3 }}
-      className="group bg-white rounded-3xl overflow-hidden border border-[#eadfd5] shadow-sm hover:shadow-xl transition-shadow duration-300"
-    >
-
-      {/* =========================
-          PRODUCT IMAGE
-      ========================= */}
-
-      <div className="relative w-full aspect-[4/3] sm:aspect-[4/3] bg-[#f7f5f1] overflow-hidden">
-
+    <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      {/* Product Image */}
+      <div className="relative aspect-square overflow-hidden bg-[#fff8e8]">
         <Image
           src={image}
           alt={name}
@@ -66,111 +63,43 @@ export default function ProductCard({
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-
-        {/* IMAGE OVERLAY */}
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-
       </div>
 
-
-      {/* =========================
-          PRODUCT INFORMATION
-      ========================= */}
-
+      {/* Product Details */}
       <div className="p-4 sm:p-5">
-
-        {/* PRODUCT NAME */}
-
-        <h3 className="text-lg sm:text-xl font-extrabold text-[#7b1e1e] leading-tight">
+        <h3 className="text-lg font-extrabold text-[#7b1e1e] sm:text-xl">
           {name}
         </h3>
 
-
-        {/* DESCRIPTION */}
-
-        <p className="mt-2 text-sm text-gray-500 leading-relaxed line-clamp-2 min-h-[40px]">
+        <p className="mt-2 min-h-[48px] text-sm leading-6 text-gray-600">
           {description}
         </p>
 
+        <p className="mt-4 text-lg font-extrabold text-[#7b1e1e]">
+          ₹{numericPrice}
+        </p>
 
-        {/* =========================
-            PRICE + CART
-        ========================= */}
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-
-          {/* PRICE */}
-
-          <p className="text-lg sm:text-xl font-extrabold text-gray-900 whitespace-nowrap">
-            {price}
-          </p>
-
-
-          {/* ADD TO CART */}
-
-          <motion.button
+        {/* Buttons */}
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
             type="button"
             onClick={handleAddToCart}
-            whileHover={{
-              scale: 1.04,
-            }}
-            whileTap={{
-              scale: 0.94,
-            }}
-            animate={
-              added
-                ? {
-                    scale: [1, 1.08, 1],
-                  }
-                : {
-                    scale: 1,
-                  }
-            }
-            transition={{
-              duration: 0.25,
-            }}
-            className={`min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm transition-colors duration-200 ${
-              added
-                ? "bg-green-600"
-                : "bg-[#7b1e1e] hover:bg-[#5e1515]"
-            }`}
+            className="flex w-full items-center justify-center rounded-full bg-[#7b1e1e] px-4 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-[#5e1515] active:scale-95"
           >
+            🛒 Add to Cart
+          </button>
 
-            {added ? (
-              <span className="flex items-center justify-center gap-1.5">
-
-                <motion.span
-                  initial={{
-                    scale: 0,
-                    rotate: -45,
-                  }}
-                  animate={{
-                    scale: 1,
-                    rotate: 0,
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 500,
-                    damping: 20,
-                  }}
-                >
-                  ✓
-                </motion.span>
-
-                Added
-
-              </span>
-            ) : (
-              "Add To Cart"
-            )}
-
-          </motion.button>
-
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Order ${name} on WhatsApp`}
+            className="flex w-full items-center justify-center rounded-full bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-[#1ebe5d] active:scale-95"
+          >
+            📱 Order
+          </a>
         </div>
-
       </div>
-
-    </motion.div>
+    </article>
   );
 }
