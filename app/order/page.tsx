@@ -46,7 +46,7 @@ Address: ${customer.address}
 
 Please confirm my order and payment details.`;
 
-    const whatsappNumber = "8830042236";
+    const whatsappNumber = "918830042236";
 
     const whatsappUrl =
       `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(

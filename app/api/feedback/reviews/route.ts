@@ -4,6 +4,21 @@ import path from "path";
 
 export const runtime = "nodejs";
 
+type Review = {
+  id: number;
+  name: string;
+  city?: string;
+  product?: string;
+  title?: string;
+  rating: number;
+  feedback: string;
+  date: string;
+  approved: boolean;
+  verified?: boolean;
+};
+
+const defaultReviews: Review[] = [];
+
 export async function GET() {
   try {
     const filePath = path.join(
@@ -12,12 +27,18 @@ export async function GET() {
       "feedback.json"
     );
 
-    console.log("Reading file:", filePath);
+    console.log("Reading reviews file:", filePath);
 
     if (!fs.existsSync(filePath)) {
-      return NextResponse.json({
-        success: false,
-        message: "feedback.json not found",
+      console.warn(
+        "feedback.json not found. Returning empty reviews."
+      );
+
+      return NextResponse.json(defaultReviews, {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
       });
     }
 
@@ -25,20 +46,36 @@ export async function GET() {
 
     const reviews = JSON.parse(file);
 
-    return NextResponse.json(reviews);
+    if (!Array.isArray(reviews)) {
+      console.warn(
+        "feedback.json does not contain an array."
+      );
 
-  } catch (error) {
+      return NextResponse.json(defaultReviews, {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      });
+    }
 
-    console.error(error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: String(error),
+    return NextResponse.json(reviews, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
       },
-      {
-        status: 500,
-      }
+    });
+  } catch (error) {
+    console.error(
+      "Reviews loading error:",
+      error
     );
+
+    return NextResponse.json(defaultReviews, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+      },
+    });
   }
 }

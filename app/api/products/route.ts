@@ -11,9 +11,6 @@ type Product = {
   stock: number;
 };
 
-const dataDir = path.join(process.cwd(), "product-data");
-const dataFile = path.join(dataDir, "products.json");
-
 const defaultProducts: Product[] = [
   {
     id: "chakli",
@@ -44,31 +41,31 @@ const defaultProducts: Product[] = [
   },
 ];
 
-function ensureDataFile() {
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, {
-      recursive: true,
-    });
-  }
-
-  if (!fs.existsSync(dataFile)) {
-    fs.writeFileSync(
-      dataFile,
-      JSON.stringify(defaultProducts, null, 2),
-      "utf8"
-    );
-  }
-}
-
 function getProducts(): Product[] {
-  ensureDataFile();
-
   try {
+    const dataFile = path.join(
+      process.cwd(),
+      "product-data",
+      "products.json"
+    );
+
+    if (!fs.existsSync(dataFile)) {
+      console.warn(
+        "products.json not found. Using default products."
+      );
+
+      return defaultProducts;
+    }
+
     const file = fs.readFileSync(dataFile, "utf8");
 
     const products = JSON.parse(file);
 
     if (!Array.isArray(products)) {
+      console.warn(
+        "products.json does not contain an array. Using default products."
+      );
+
       return defaultProducts;
     }
 
@@ -80,27 +77,24 @@ function getProducts(): Product[] {
   }
 }
 
-function saveProducts(products: Product[]) {
-  ensureDataFile();
-
-  fs.writeFileSync(
-    dataFile,
-    JSON.stringify(products, null, 2),
-    "utf8"
-  );
-}
-
-
 /* GET PRODUCTS */
 
 export async function GET() {
   try {
     const products = getProducts();
 
-    return NextResponse.json({
-      success: true,
-      products,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        products,
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     console.error("GET products error:", error);
 
@@ -108,16 +102,23 @@ export async function GET() {
       {
         success: false,
         error: "Unable to load products.",
+        products: defaultProducts,
       },
       {
-        status: 500,
+        status: 200,
       }
     );
   }
 }
 
-
-/* ADD PRODUCT */
+/*
+ * POST and DELETE are kept for local/admin use.
+ *
+ * Important:
+ * Vercel's filesystem is not a permanent database.
+ * Products added/deleted through these endpoints
+ * should eventually be moved to a real database.
+ */
 
 export async function POST(request: Request) {
   try {
@@ -134,12 +135,29 @@ export async function POST(request: Request) {
     if (!name || price === undefined) {
       return NextResponse.json(
         {
+          success: false,
           error: "Product name and price are required.",
         },
         {
           status: 400,
         }
       );
+    }
+
+    const dataDir = path.join(
+      process.cwd(),
+      "product-data"
+    );
+
+    const dataFile = path.join(
+      dataDir,
+      "products.json"
+    );
+
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, {
+        recursive: true,
+      });
     }
 
     const products = getProducts();
@@ -155,12 +173,17 @@ export async function POST(request: Request) {
 
     products.push(newProduct);
 
-    saveProducts(products);
+    fs.writeFileSync(
+      dataFile,
+      JSON.stringify(products, null, 2),
+      "utf8"
+    );
 
     return NextResponse.json(
       {
         success: true,
         product: newProduct,
+        products,
       },
       {
         status: 201,
@@ -171,6 +194,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
+        success: false,
         error: "Unable to create product.",
       },
       {
@@ -179,9 +203,6 @@ export async function POST(request: Request) {
     );
   }
 }
-
-
-/* DELETE PRODUCT */
 
 export async function DELETE(request: Request) {
   try {
@@ -192,6 +213,7 @@ export async function DELETE(request: Request) {
     if (!id) {
       return NextResponse.json(
         {
+          success: false,
           error: "Product ID is required.",
         },
         {
@@ -199,6 +221,12 @@ export async function DELETE(request: Request) {
         }
       );
     }
+
+    const dataFile = path.join(
+      process.cwd(),
+      "product-data",
+      "products.json"
+    );
 
     const products = getProducts();
 
@@ -209,6 +237,7 @@ export async function DELETE(request: Request) {
     if (!productExists) {
       return NextResponse.json(
         {
+          success: false,
           error: "Product not found.",
         },
         {
@@ -221,7 +250,17 @@ export async function DELETE(request: Request) {
       (product) => product.id !== id
     );
 
-    saveProducts(updatedProducts);
+    if (fs.existsSync(dataFile)) {
+      fs.writeFileSync(
+        dataFile,
+        JSON.stringify(
+          updatedProducts,
+          null,
+          2
+        ),
+        "utf8"
+      );
+    }
 
     return NextResponse.json({
       success: true,
@@ -232,6 +271,7 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json(
       {
+        success: false,
         error: "Unable to delete product.",
       },
       {
