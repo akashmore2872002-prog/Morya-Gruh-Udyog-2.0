@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import PaymentClient from "./PaymentClient";
 
+export const dynamic = "force-dynamic";
+
 function PaymentLoading() {
   return (
     <main className="min-h-screen bg-[#f7f5f1] flex items-center justify-center px-5">

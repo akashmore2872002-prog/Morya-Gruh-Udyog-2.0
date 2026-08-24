@@ -6,26 +6,18 @@ export async function POST(request: NextRequest) {
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    // Check Razorpay configuration
     if (!keyId || !keySecret) {
-      console.error("Razorpay credentials are not configured.");
+      console.error("Razorpay environment variables are missing.");
 
       return NextResponse.json(
         {
-          error:
-            "Online payment is currently unavailable. Please use WhatsApp ordering.",
+          error: "Payment service is not configured.",
         },
         {
-          status: 503,
+          status: 500,
         }
       );
     }
-
-    // Initialize Razorpay only when the API is actually called
-    const razorpay = new Razorpay({
-      key_id: keyId,
-      key_secret: keySecret,
-    });
 
     const body = await request.json();
 
@@ -35,7 +27,6 @@ export async function POST(request: NextRequest) {
       currency = "INR",
     } = body;
 
-    // Validate internal order ID
     if (!orderId) {
       return NextResponse.json(
         {
@@ -47,7 +38,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate amount
     if (
       typeof amount !== "number" ||
       !Number.isFinite(amount) ||
@@ -63,14 +53,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Convert rupees to paise
     const amountInPaise = Math.round(amount * 100);
 
-    // Create Razorpay order
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
+
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency,
-      receipt: String(orderId),
+      receipt: orderId,
     });
 
     return NextResponse.json({
