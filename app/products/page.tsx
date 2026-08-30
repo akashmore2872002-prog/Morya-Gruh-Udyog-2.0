@@ -105,7 +105,7 @@ export default function ProductsPage() {
               key={product.name}
               name={product.name}
               description={product.description}
-              price={product.price}
+              price={Number(product.price)}
               image={product.image}
             />
 
