@@ -122,8 +122,8 @@ export default function ProductPage({
      * instead of Date.now().
      */
 
-addToCart({
-  id: 1,
+addToCart({ 
+  id: String(product.id),
   name: product.name,
   price: product.price,
   image: product.image,
