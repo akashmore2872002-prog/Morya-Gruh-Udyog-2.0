@@ -25,13 +25,14 @@ export default function ProductCard({
 }: ProductCardProps) {
   const { addToCart } = useCart();
 
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] =
+    useState(false);
 
   const safeImage =
     typeof image === "string" &&
     image.trim() !== ""
       ? image
-      : "/products/chakli.jpg";
+      : "/products/Bhajani%20Chakli.jpg";
 
   const numericPrice =
     typeof price === "number"
@@ -53,10 +54,15 @@ export default function ProductCard({
     numericStock <= 0;
 
   const formattedPrice =
-    numericPrice.toLocaleString("en-IN");
+    numericPrice.toLocaleString(
+      "en-IN"
+    );
 
   const handleAddToCart = () => {
-    if (isOutOfStock || adding) {
+    if (
+      isOutOfStock ||
+      adding
+    ) {
       return;
     }
 
@@ -85,24 +91,24 @@ export default function ProductCard({
   };
 
   return (
-    <article className="group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-[#eadfce]">
+    <article className="group w-full min-w-0 overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-md transition-all duration-300 hover:shadow-xl sm:rounded-3xl">
 
-      {/* PRODUCT IMAGE */}
+      {/* IMAGE */}
 
-      <div className="relative aspect-square overflow-hidden bg-[#fff8e8]">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#fff8e8]">
 
         <Image
           src={safeImage}
           alt={name}
           fill
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
         {isOutOfStock && (
-          <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/45">
 
-            <span className="bg-white text-red-700 px-5 py-2 rounded-full font-bold">
+            <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-red-700 sm:px-5">
               Out of Stock
             </span>
 
@@ -111,15 +117,15 @@ export default function ProductCard({
 
       </div>
 
-      {/* PRODUCT CONTENT */}
+      {/* CONTENT */}
 
-      <div className="p-5">
+      <div className="min-w-0 p-4 sm:p-5">
 
-        <h3 className="text-xl font-extrabold text-[#24120f]">
+        <h3 className="break-words text-lg font-extrabold leading-tight text-[#24120f] sm:text-xl">
           {name}
         </h3>
 
-        <p className="mt-2 text-sm text-gray-500 line-clamp-2 min-h-[40px]">
+        <p className="mt-2 min-h-[40px] break-words text-sm leading-6 text-gray-500">
           {description}
         </p>
 
@@ -127,11 +133,11 @@ export default function ProductCard({
 
         <div className="mt-4">
 
-          <p className="text-2xl font-extrabold text-[#7b1e1e]">
+          <p className="text-xl font-extrabold text-[#7b1e1e] sm:text-2xl">
             ₹{formattedPrice}
           </p>
 
-          <p className="text-sm font-semibold text-gray-500 mt-1">
+          <p className="mt-1 text-xs font-semibold text-gray-500 sm:text-sm">
             per {safeWeight}
           </p>
 
@@ -146,7 +152,7 @@ export default function ProductCard({
             adding ||
             isOutOfStock
           }
-          className="w-full mt-5 rounded-full bg-[#7b1e1e] text-white py-3 px-4 font-bold text-sm hover:bg-[#5e1515] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="mt-5 w-full rounded-full bg-[#7b1e1e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5e1515] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
           {isOutOfStock
             ? "Out of Stock"

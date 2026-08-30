@@ -2,12 +2,18 @@
 
 /* =========================================
    MORYA GRUH UDYOG
-   GLOBAL MOBILE-FRIENDLY STYLES
+   GLOBAL RESPONSIVE STYLES
    ========================================= */
 
 :root {
   --background: #fffdf8;
   --foreground: #24120f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
@@ -18,59 +24,47 @@ html {
 body {
   margin: 0;
   padding: 0;
+  min-width: 320px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--foreground);
-  overflow-x: hidden;
-  min-width: 320px;
 }
 
-/* =========================================
-   BOX SIZING
-   ========================================= */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-/* =========================================
-   IMAGES
-   ========================================= */
-
-img {
+/* Images */
+img,
+video,
+svg,
+canvas {
   max-width: 100%;
 }
 
-/* =========================================
-   LINKS
-   ========================================= */
-
-a {
-  -webkit-tap-highlight-color: transparent;
+img {
+  height: auto;
 }
 
-/* =========================================
-   BUTTONS
-   ========================================= */
-
+/* Long text must not break mobile layouts */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+a,
 button {
-  -webkit-tap-highlight-color: transparent;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
-/* =========================================
-   FORM ELEMENTS
-   ========================================= */
-
+/* Forms */
 input,
 textarea,
 select {
+  width: 100%;
   max-width: 100%;
 }
-
-/* Prevent iPhone/Android browsers from
-   automatically zooming into form fields */
 
 @media (max-width: 640px) {
   input,
@@ -80,53 +74,18 @@ select {
   }
 }
 
-/* =========================================
-   TEXT
-   ========================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
+/* Touch-friendly controls */
+button,
 a {
-  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-/* =========================================
-   MOBILE CONTAINER SAFETY
-   ========================================= */
-
-@media (max-width: 640px) {
-  section {
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-}
-
-/* =========================================
-   TOUCH / MOBILE
-   ========================================= */
-
-@media (max-width: 640px) {
-  button,
-  a {
-    touch-action: manipulation;
-  }
-}
-
-/* =========================================
-   HORIZONTAL SCROLL PROTECTION
-   ========================================= */
-
-body,
+/* Prevent horizontal overflow */
 main,
 section,
-nav,
 header,
-footer {
+footer,
+nav {
   max-width: 100%;
 }

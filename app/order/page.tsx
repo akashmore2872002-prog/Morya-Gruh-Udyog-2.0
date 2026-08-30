@@ -7,28 +7,36 @@ function OrderForm() {
   const searchParams = useSearchParams();
 
   const productName =
-    searchParams.get("product") || "Bhajani Chakli";
+    searchParams.get("product") ||
+    "Bhajani Chakli";
 
   const price =
-    Number(searchParams.get("price")) || 180;
+    Number(
+      searchParams.get("price")
+    ) || 450;
 
   const initialQuantity =
-    Number(searchParams.get("quantity")) || 1;
+    Number(
+      searchParams.get("quantity")
+    ) || 1;
 
-  const [quantity, setQuantity] = useState(
-    Math.max(1, initialQuantity)
-  );
+  const [quantity, setQuantity] =
+    useState(
+      Math.max(1, initialQuantity)
+    );
 
-  const [customer, setCustomer] = useState({
-    name: "",
-    mobile: "",
-    address: "",
-  });
+  const [customer, setCustomer] =
+    useState({
+      name: "",
+      mobile: "",
+      address: "",
+    });
 
   const [submitting, setSubmitting] =
     useState(false);
 
-  const total = price * quantity;
+  const total =
+    price * quantity;
 
   const handleSubmit = (
     e: React.FormEvent<HTMLFormElement>
@@ -40,10 +48,6 @@ function OrderForm() {
     }
 
     setSubmitting(true);
-
-    /*
-     * ORDER DETAILS
-     */
 
     const message = `Hello Morya Gruh Udyog,
 
@@ -61,147 +65,129 @@ Address: ${customer.address}
 
 Please confirm my order and payment details.`;
 
-    /*
-     * IMPORTANT:
-     *
-     * WhatsApp wa.me requires:
-     *
-     * country code + phone number
-     *
-     * digits only.
-     *
-     * India = 91
-     *
-     * Correct:
-     * 918830042236
-     *
-     * Do NOT use:
-     * +91 883 004 2236
-     * +918830042236
-     * 91 883 004 2236
-     */
-
-    const whatsappNumber = "918830042236";
+    const whatsappNumber =
+      "918830042236";
 
     const whatsappUrl =
       `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
         message
       )}`;
 
-    /*
-     * Open WhatsApp.
-     *
-     * On mobile this normally opens the
-     * WhatsApp application.
-     *
-     * On desktop it can open WhatsApp Web.
-     */
-
-    window.location.href = whatsappUrl;
+    window.location.href =
+      whatsappUrl;
   };
 
   return (
-    <main className="min-h-screen bg-[#fff8e8] py-10 px-5">
+    <main className="min-h-screen bg-[#fff8e8] px-4 py-8 sm:px-5 sm:py-10">
 
-      <div className="max-w-xl mx-auto">
+      <div className="mx-auto w-full max-w-xl">
 
         {/* ORDER CARD */}
 
-        <div className="bg-white rounded-3xl shadow-lg p-6 sm:p-8">
+        <div className="overflow-hidden rounded-2xl bg-white p-5 shadow-lg sm:rounded-3xl sm:p-8">
 
           {/* HEADER */}
 
           <div className="text-center">
 
-            <h1 className="text-3xl font-extrabold text-[#7b1e1e]">
+            <h1 className="text-2xl font-extrabold leading-tight text-[#7b1e1e] sm:text-3xl">
               Place Your Order
             </h1>
 
-            <p className="mt-2 text-gray-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 sm:text-base">
               Enter your details to continue your order on WhatsApp.
             </p>
 
           </div>
 
-
           {/* PRODUCT */}
 
-          <div className="mt-8 bg-[#fff8e8] rounded-2xl p-5">
+          <div className="mt-7 rounded-2xl bg-[#fff8e8] p-4 sm:mt-8 sm:p-5">
 
-            <h2 className="text-xl font-extrabold text-[#24120f]">
+            <h2 className="break-words text-lg font-extrabold leading-tight text-[#24120f] sm:text-xl">
               {productName}
             </h2>
 
-            <p className="mt-2 text-gray-600">
-              Price: ₹{price}
+            <p className="mt-2 text-sm text-gray-600 sm:text-base">
+              Price: ₹
+              {price.toLocaleString(
+                "en-IN"
+              )}
             </p>
-
 
             {/* QUANTITY */}
 
-            <div className="flex items-center gap-5 mt-5">
+            <div className="mt-5 flex items-center justify-between sm:justify-start sm:gap-5">
 
-              <button
-                type="button"
-                onClick={() =>
-                  setQuantity((current) =>
-                    Math.max(1, current - 1)
-                  )
-                }
-                disabled={submitting}
-                className="w-11 h-11 bg-gray-200 rounded-full font-bold text-xl hover:bg-gray-300 transition disabled:opacity-50"
-              >
-                −
-              </button>
-
-
-              <span className="text-xl font-extrabold min-w-[30px] text-center">
-                {quantity}
+              <span className="text-sm font-semibold text-gray-600">
+                Quantity
               </span>
 
+              <div className="flex items-center overflow-hidden rounded-full border border-[#eadfce] bg-white">
 
-              <button
-                type="button"
-                onClick={() =>
-                  setQuantity((current) =>
-                    current + 1
-                  )
-                }
-                disabled={submitting}
-                className="w-11 h-11 bg-[#7b1e1e] text-white rounded-full font-bold text-xl hover:bg-[#5e1515] transition disabled:opacity-50"
-              >
-                +
-              </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity(
+                      (current) =>
+                        Math.max(
+                          1,
+                          current - 1
+                        )
+                    )
+                  }
+                  disabled={submitting}
+                  className="flex h-10 w-10 items-center justify-center text-lg font-bold text-[#7b1e1e] hover:bg-[#fff8e8] disabled:opacity-50 sm:h-11 sm:w-11"
+                >
+                  −
+                </button>
 
-            </div>
-
-
-            {/* TOTAL */}
-
-            <div className="mt-5 pt-5 border-t border-[#eadfce]">
-
-              <div className="flex justify-between items-center">
-
-                <span className="text-gray-600 font-semibold">
-                  Total
+                <span className="flex h-10 min-w-10 items-center justify-center text-base font-extrabold sm:h-11 sm:min-w-11">
+                  {quantity}
                 </span>
 
-                <span className="text-2xl font-extrabold text-[#7b1e1e]">
-                  ₹{total.toLocaleString("en-IN")}
-                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity(
+                      (current) =>
+                        current + 1
+                    )
+                  }
+                  disabled={submitting}
+                  className="flex h-10 w-10 items-center justify-center bg-[#7b1e1e] text-lg font-bold text-white hover:bg-[#5e1515] disabled:opacity-50 sm:h-11 sm:w-11"
+                >
+                  +
+                </button>
 
               </div>
 
             </div>
 
-          </div>
+            {/* TOTAL */}
 
+            <div className="mt-5 flex items-center justify-between border-t border-[#eadfce] pt-4">
+
+              <span className="text-sm font-semibold text-gray-600 sm:text-base">
+                Total
+              </span>
+
+              <span className="text-xl font-extrabold text-[#7b1e1e] sm:text-2xl">
+                ₹
+                {total.toLocaleString(
+                  "en-IN"
+                )}
+              </span>
+
+            </div>
+
+          </div>
 
           {/* CUSTOMER FORM */}
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 space-y-5"
+            className="mt-7 space-y-5 sm:mt-8"
           >
 
             {/* NAME */}
@@ -210,7 +196,7 @@ Please confirm my order and payment details.`;
 
               <label
                 htmlFor="customer-name"
-                className="block text-sm font-bold text-[#24120f] mb-2"
+                className="mb-2 block text-sm font-bold text-[#24120f]"
               >
                 Customer Name
               </label>
@@ -220,7 +206,7 @@ Please confirm my order and payment details.`;
                 required
                 type="text"
                 placeholder="Enter your name"
-                className="w-full border border-gray-300 p-3.5 rounded-xl outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
+                autoComplete="name"
                 value={customer.name}
                 onChange={(e) =>
                   setCustomer({
@@ -229,10 +215,10 @@ Please confirm my order and payment details.`;
                   })
                 }
                 disabled={submitting}
+                className="w-full rounded-xl border border-gray-300 p-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
               />
 
             </div>
-
 
             {/* MOBILE */}
 
@@ -240,7 +226,7 @@ Please confirm my order and payment details.`;
 
               <label
                 htmlFor="customer-mobile"
-                className="block text-sm font-bold text-[#24120f] mb-2"
+                className="mb-2 block text-sm font-bold text-[#24120f]"
               >
                 Mobile Number
               </label>
@@ -251,7 +237,7 @@ Please confirm my order and payment details.`;
                 type="tel"
                 inputMode="numeric"
                 placeholder="Enter your mobile number"
-                className="w-full border border-gray-300 p-3.5 rounded-xl outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
+                autoComplete="tel"
                 value={customer.mobile}
                 onChange={(e) =>
                   setCustomer({
@@ -260,10 +246,10 @@ Please confirm my order and payment details.`;
                   })
                 }
                 disabled={submitting}
+                className="w-full rounded-xl border border-gray-300 p-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
               />
 
             </div>
-
 
             {/* ADDRESS */}
 
@@ -271,7 +257,7 @@ Please confirm my order and payment details.`;
 
               <label
                 htmlFor="customer-address"
-                className="block text-sm font-bold text-[#24120f] mb-2"
+                className="mb-2 block text-sm font-bold text-[#24120f]"
               >
                 Full Address
               </label>
@@ -280,7 +266,7 @@ Please confirm my order and payment details.`;
                 id="customer-address"
                 required
                 placeholder="Enter your complete delivery address"
-                className="w-full border border-gray-300 p-3.5 rounded-xl outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 resize-none"
+                autoComplete="street-address"
                 rows={5}
                 value={customer.address}
                 onChange={(e) =>
@@ -290,39 +276,31 @@ Please confirm my order and payment details.`;
                   })
                 }
                 disabled={submitting}
+                className="w-full resize-none rounded-xl border border-gray-300 p-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
               />
 
             </div>
 
-
-            {/* WHATSAPP BUTTON */}
+            {/* WHATSAPP */}
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-[#25D366] text-white py-4 rounded-full font-extrabold text-lg hover:bg-[#1da851] transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full rounded-full bg-[#25D366] px-5 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-[#1da851] disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-lg"
             >
-
               {submitting
                 ? "Opening WhatsApp..."
                 : "Continue on WhatsApp"}
-
             </button>
 
           </form>
 
+          {/* INFO */}
 
-          {/* INFORMATION */}
+          <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-3.5 text-center">
 
-          <div className="mt-6 bg-green-50 border border-green-200 rounded-2xl p-4">
-
-            <p className="text-sm text-green-800">
-
-              📱 Your order details will be prepared in WhatsApp.
-              After WhatsApp opens, review the message and tap
-              <strong> Send </strong>
-              to place your order.
-
+            <p className="text-xs leading-5 text-green-800 sm:text-sm sm:leading-6">
+              📱 Your order details will be prepared in WhatsApp. Review the message and tap Send to place your order.
             </p>
 
           </div>
@@ -335,29 +313,23 @@ Please confirm my order and payment details.`;
   );
 }
 
-
-/*
- * =====================================================
- * ORDER PAGE
- * =====================================================
- *
- * Suspense is required because this page uses
- * useSearchParams().
- */
+/* =====================================================
+   ORDER PAGE
+===================================================== */
 
 export default function OrderPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen flex items-center justify-center bg-[#fff8e8] px-5">
+        <main className="flex min-h-screen items-center justify-center bg-[#fff8e8] px-4">
 
-          <div className="bg-white rounded-3xl shadow-lg p-8 text-center">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-7 text-center shadow-lg sm:rounded-3xl sm:p-8">
 
             <div className="text-4xl">
               🛒
             </div>
 
-            <p className="mt-4 text-gray-500 font-semibold">
+            <p className="mt-4 text-sm font-semibold text-gray-500">
               Loading order...
             </p>
 

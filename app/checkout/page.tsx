@@ -20,21 +20,17 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  /*
-   * =====================================================
-   * WAIT FOR CART TO LOAD
-   * =====================================================
-   */
+  /* =========================
+     WAIT FOR CART
+  ========================= */
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  /*
-   * =====================================================
-   * CALCULATE TOTAL
-   * =====================================================
-   */
+  /* =========================
+     TOTAL
+  ========================= */
 
   const total = cart.reduce(
     (sum, item) =>
@@ -44,16 +40,13 @@ export default function CheckoutPage() {
     0
   );
 
-  /*
-   * =====================================================
-   * LOADING SCREEN
-   * =====================================================
-   */
+  /* =========================
+     LOADING
+  ========================= */
 
   if (!mounted) {
     return (
-      <main className="min-h-screen bg-[#f7f5f1] flex items-center justify-center px-5">
-
+      <main className="flex min-h-screen items-center justify-center bg-[#f7f5f1] px-4">
         <motion.div
           initial={{
             opacity: 0,
@@ -68,7 +61,6 @@ export default function CheckoutPage() {
           }}
           className="text-center"
         >
-
           <motion.div
             animate={{
               y: [0, -8, 0],
@@ -84,25 +76,21 @@ export default function CheckoutPage() {
             🛍️
           </motion.div>
 
-          <p className="mt-4 text-gray-500">
+          <p className="mt-4 text-sm text-gray-500 sm:text-base">
             Preparing your checkout...
           </p>
-
         </motion.div>
-
       </main>
     );
   }
 
-  /*
-   * =====================================================
-   * EMPTY CART
-   * =====================================================
-   */
+  /* =========================
+     EMPTY CART
+  ========================= */
 
   if (cart.length === 0) {
     return (
-      <main className="min-h-screen bg-[#f7f5f1] flex items-center justify-center px-5">
+      <main className="flex min-h-screen items-center justify-center bg-[#f7f5f1] px-4 py-8 sm:px-5">
 
         <motion.div
           initial={{
@@ -119,7 +107,7 @@ export default function CheckoutPage() {
             duration: 0.6,
             ease: "easeOut",
           }}
-          className="bg-white rounded-3xl shadow-lg p-10 text-center max-w-md w-full"
+          className="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-lg sm:rounded-3xl sm:p-10"
         >
 
           <motion.div
@@ -131,36 +119,24 @@ export default function CheckoutPage() {
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            className="text-6xl"
+            className="text-5xl sm:text-6xl"
           >
             🛒
           </motion.div>
 
-          <h1 className="mt-5 text-2xl font-extrabold text-[#7b1e1e]">
+          <h1 className="mt-5 text-2xl font-extrabold leading-tight text-[#7b1e1e] sm:text-3xl">
             Your Cart Is Empty
           </h1>
 
-          <p className="mt-3 text-gray-500">
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-500 sm:text-base">
             Add some delicious Morya products before checkout.
           </p>
 
           <Link
             href="/"
-            className="inline-block mt-7"
+            className="mt-7 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#7b1e1e] px-6 py-3 font-bold text-white transition hover:bg-[#5e1515] sm:w-auto sm:px-7"
           >
-
-            <motion.span
-              whileHover={{
-                scale: 1.05,
-              }}
-              whileTap={{
-                scale: 0.95,
-              }}
-              className="inline-block bg-[#7b1e1e] text-white px-7 py-3 rounded-full font-bold"
-            >
-              Continue Shopping
-            </motion.span>
-
+            Continue Shopping
           </Link>
 
         </motion.div>
@@ -169,11 +145,9 @@ export default function CheckoutPage() {
     );
   }
 
-  /*
-   * =====================================================
-   * SUBMIT ORDER
-   * =====================================================
-   */
+  /* =========================
+     SUBMIT ORDER
+  ========================= */
 
   const submitOrder = (
     event: React.FormEvent<HTMLFormElement>
@@ -181,10 +155,6 @@ export default function CheckoutPage() {
     event.preventDefault();
 
     setError("");
-
-    /*
-     * Clean customer information.
-     */
 
     const cleanName =
       name.trim();
@@ -204,11 +174,9 @@ export default function CheckoutPage() {
     const cleanPincode =
       pincode.replace(/\D/g, "");
 
-    /*
-     * =================================================
-     * VALIDATION
-     * =================================================
-     */
+    /* =========================
+       VALIDATION
+    ========================= */
 
     if (!cleanName) {
       setError(
@@ -259,26 +227,16 @@ export default function CheckoutPage() {
       return;
     }
 
-    /*
-     * =================================================
-     * CREATE WHATSAPP ORDER
-     * =================================================
-     */
+    /* =========================
+       CREATE ORDER
+    ========================= */
 
     try {
       setLoading(true);
 
-      /*
-       * Generate local Morya order ID.
-       */
-
       const orderId =
         "MORYA-" +
         Date.now();
-
-      /*
-       * Create product lines.
-       */
 
       const itemLines = cart
         .map((item, index) => {
@@ -300,12 +258,6 @@ export default function CheckoutPage() {
           );
         })
         .join("\n\n");
-
-      /*
-       * =================================================
-       * WHATSAPP MESSAGE
-       * =================================================
-       */
 
       const whatsappMessage =
         `🌸 *MORYA GRUH UDYOG - NEW ORDER* 🌸\n\n` +
@@ -336,29 +288,12 @@ export default function CheckoutPage() {
         `Thank you for choosing Morya Gruh Udyog! 🌸`;
 
       /*
-       * =================================================
-       * IMPORTANT
-       * =================================================
-       *
-       * Replace the number below with your
-       * actual Morya WhatsApp number.
-       *
-       * Example:
-       *
-       * 919876543210
-       *
-       * Do NOT use:
-       * +91
-       * spaces
-       * hyphens
+       * WhatsApp number.
+       * Country code + number, digits only.
        */
 
       const whatsappNumber =
-        "8830042236";
-
-      /*
-       * Create WhatsApp URL.
-       */
+        "918830042236";
 
       const whatsappUrl =
         "https://wa.me/" +
@@ -368,15 +303,7 @@ export default function CheckoutPage() {
           whatsappMessage
         );
 
-      /*
-       * Clear cart.
-       */
-
       clearCart();
-
-      /*
-       * Open WhatsApp.
-       */
 
       window.location.href =
         whatsappUrl;
@@ -397,20 +324,16 @@ export default function CheckoutPage() {
     }
   };
 
-  /*
-   * =====================================================
-   * PAGE
-   * =====================================================
-   */
+  /* =========================
+     PAGE
+  ========================= */
 
   return (
-    <main className="min-h-screen bg-[#f7f5f1] overflow-hidden">
+    <main className="min-h-screen overflow-hidden bg-[#f7f5f1]">
 
-      {/* =================================================
-          ANIMATED BACKGROUND
-      ================================================= */}
+      {/* BACKGROUND */}
 
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
 
         <motion.div
           animate={{
@@ -422,7 +345,7 @@ export default function CheckoutPage() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#7b1e1e]/5 blur-3xl"
+          className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[#7b1e1e]/5 blur-3xl sm:h-72 sm:w-72"
         />
 
         <motion.div
@@ -435,14 +358,12 @@ export default function CheckoutPage() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute top-1/2 -left-32 w-80 h-80 rounded-full bg-[#d4a017]/5 blur-3xl"
+          className="absolute -left-24 top-1/2 h-64 w-64 rounded-full bg-[#d4a017]/5 blur-3xl sm:h-80 sm:w-80"
         />
 
       </div>
 
-      {/* =================================================
-          HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <motion.header
         initial={{
@@ -460,10 +381,9 @@ export default function CheckoutPage() {
         className="relative bg-[#24120f] text-white shadow-md"
       >
 
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-5">
+        <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
 
           <Link href="/">
-
             <motion.div
               whileHover={{
                 x: 5,
@@ -474,33 +394,28 @@ export default function CheckoutPage() {
               className="inline-block cursor-pointer"
             >
 
-              <div className="text-xl font-extrabold">
+              <div className="text-lg font-extrabold sm:text-xl">
                 Morya Gruh Udyog
               </div>
 
-              <p className="text-sm text-white/50 mt-1">
+              <p className="mt-1 text-xs text-white/50 sm:text-sm">
                 Order Checkout
               </p>
 
             </motion.div>
-
           </Link>
 
         </div>
 
       </motion.header>
 
-      {/* =================================================
-          MAIN CONTENT
-      ================================================= */}
+      {/* MAIN CONTENT */}
 
-      <section className="relative max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14">
+      <section className="relative mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
 
-          {/* =================================================
-              LEFT CHECKOUT FORM
-          ================================================= */}
+          {/* LEFT CHECKOUT FORM */}
 
           <motion.div
             initial={{
@@ -515,7 +430,7 @@ export default function CheckoutPage() {
               duration: 0.6,
               ease: "easeOut",
             }}
-            className="lg:col-span-2"
+            className="min-w-0 lg:col-span-2"
           >
 
             <motion.div
@@ -525,12 +440,12 @@ export default function CheckoutPage() {
               transition={{
                 duration: 0.25,
               }}
-              className="bg-white rounded-3xl shadow-sm p-6 sm:p-8 border border-black/[0.03]"
+              className="rounded-2xl border border-black/[0.03] bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:p-8"
             >
 
               {/* TITLE */}
 
-              <div className="flex items-start gap-4">
+              <div className="flex min-w-0 items-start gap-3 sm:gap-4">
 
                 <motion.div
                   animate={{
@@ -541,18 +456,18 @@ export default function CheckoutPage() {
                     repeat: Infinity,
                     repeatDelay: 3,
                   }}
-                  className="text-4xl"
+                  className="shrink-0 text-3xl sm:text-4xl"
                 >
                   🛍️
                 </motion.div>
 
-                <div>
+                <div className="min-w-0">
 
-                  <h1 className="text-3xl font-extrabold text-[#7b1e1e]">
+                  <h1 className="text-2xl font-extrabold leading-tight text-[#7b1e1e] sm:text-3xl">
                     Checkout
                   </h1>
 
-                  <p className="mt-2 text-gray-500">
+                  <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
                     Enter your delivery details to place your order.
                   </p>
 
@@ -560,12 +475,9 @@ export default function CheckoutPage() {
 
               </div>
 
-              {/* =================================================
-                  ERROR MESSAGE
-              ================================================= */}
+              {/* ERROR */}
 
               {error && (
-
                 <motion.div
                   initial={{
                     opacity: 0,
@@ -578,28 +490,25 @@ export default function CheckoutPage() {
                   transition={{
                     duration: 0.3,
                   }}
-                  className="mt-6 bg-red-50 border border-red-200 text-red-700 rounded-xl p-4"
+                  className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 sm:mt-6"
                 >
 
                   <p className="font-bold">
                     Checkout Error
                   </p>
 
-                  <p className="text-sm mt-1">
+                  <p className="mt-1 break-words text-sm">
                     {error}
                   </p>
 
                 </motion.div>
-
               )}
 
-              {/* =================================================
-                  FORM
-              ================================================= */}
+              {/* FORM */}
 
               <form
                 onSubmit={submitOrder}
-                className="mt-8 space-y-5"
+                className="mt-6 space-y-5 sm:mt-8"
               >
 
                 {/* NAME */}
@@ -619,7 +528,7 @@ export default function CheckoutPage() {
                   }}
                 >
 
-                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                  <label className="mb-2 block text-sm font-bold text-gray-700">
                     Full Name
                   </label>
 
@@ -635,8 +544,9 @@ export default function CheckoutPage() {
                       )
                     }
                     required
+                    autoComplete="name"
                     placeholder="Enter your full name"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                   />
 
                 </motion.div>
@@ -658,7 +568,7 @@ export default function CheckoutPage() {
                   }}
                 >
 
-                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                  <label className="mb-2 block text-sm font-bold text-gray-700">
                     Mobile Number
                   </label>
 
@@ -683,8 +593,9 @@ export default function CheckoutPage() {
                       )
                     }
                     required
+                    autoComplete="tel"
                     placeholder="10-digit mobile number"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                   />
 
                 </motion.div>
@@ -706,7 +617,7 @@ export default function CheckoutPage() {
                   }}
                 >
 
-                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                  <label className="mb-2 block text-sm font-bold text-gray-700">
                     Delivery Address
                   </label>
 
@@ -722,8 +633,9 @@ export default function CheckoutPage() {
                     }
                     required
                     rows={4}
+                    autoComplete="street-address"
                     placeholder="House / Flat / Street / Area"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition resize-none"
+                    className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                   />
 
                 </motion.div>
@@ -743,14 +655,14 @@ export default function CheckoutPage() {
                     duration: 0.4,
                     delay: 0.34,
                   }}
-                  className="grid sm:grid-cols-2 gap-5"
+                  className="grid grid-cols-1 gap-5 sm:grid-cols-2"
                 >
 
                   {/* CITY */}
 
                   <div>
 
-                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                    <label className="mb-2 block text-sm font-bold text-gray-700">
                       City
                     </label>
 
@@ -766,8 +678,9 @@ export default function CheckoutPage() {
                         )
                       }
                       required
+                      autoComplete="address-level2"
                       placeholder="City"
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                     />
 
                   </div>
@@ -776,7 +689,7 @@ export default function CheckoutPage() {
 
                   <div>
 
-                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                    <label className="mb-2 block text-sm font-bold text-gray-700">
                       State
                     </label>
 
@@ -792,8 +705,9 @@ export default function CheckoutPage() {
                         )
                       }
                       required
+                      autoComplete="address-level1"
                       placeholder="State"
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                     />
 
                   </div>
@@ -817,7 +731,7 @@ export default function CheckoutPage() {
                   }}
                 >
 
-                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                  <label className="mb-2 block text-sm font-bold text-gray-700">
                     Pincode
                   </label>
 
@@ -842,15 +756,14 @@ export default function CheckoutPage() {
                       )
                     }
                     required
+                    autoComplete="postal-code"
                     placeholder="6-digit pincode"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10 transition"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-base outline-none transition focus:border-[#7b1e1e] focus:ring-2 focus:ring-[#7b1e1e]/10"
                   />
 
                 </motion.div>
 
-                {/* =================================================
-                    WHATSAPP BUTTON
-                ================================================= */}
+                {/* WHATSAPP BUTTON */}
 
                 <motion.div
                   initial={{
@@ -865,7 +778,7 @@ export default function CheckoutPage() {
                     duration: 0.4,
                     delay: 0.5,
                   }}
-                  className="pt-2"
+                  className="pt-1 sm:pt-2"
                 >
 
                   <motion.button
@@ -887,28 +800,8 @@ export default function CheckoutPage() {
                             scale: 0.97,
                           }
                     }
-                    className="relative overflow-hidden w-full bg-[#7b1e1e] text-white py-4 rounded-full font-extrabold text-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="relative w-full overflow-hidden rounded-full bg-[#7b1e1e] px-5 py-3.5 text-base font-extrabold text-white transition disabled:cursor-not-allowed disabled:opacity-60 sm:py-4 sm:text-lg"
                   >
-
-                    {/* BUTTON SHINE */}
-
-                    {!loading && (
-                      <motion.span
-                        initial={{
-                          x: "-120%",
-                        }}
-                        animate={{
-                          x: "120%",
-                        }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          repeatDelay: 4,
-                          ease: "easeInOut",
-                        }}
-                        className="absolute inset-y-0 w-20 bg-white/10 skew-x-12"
-                      />
-                    )}
 
                     <span className="relative flex items-center justify-center gap-2">
 
@@ -957,20 +850,9 @@ export default function CheckoutPage() {
 
                 </motion.div>
 
-                <motion.p
-                  initial={{
-                    opacity: 0,
-                  }}
-                  animate={{
-                    opacity: 1,
-                  }}
-                  transition={{
-                    delay: 0.7,
-                  }}
-                  className="text-center text-sm text-gray-500"
-                >
+                <p className="text-center text-xs leading-5 text-gray-500 sm:text-sm">
                   📱 WhatsApp will open with your complete order details.
-                </motion.p>
+                </p>
 
               </form>
 
@@ -978,9 +860,7 @@ export default function CheckoutPage() {
 
           </motion.div>
 
-          {/* =================================================
-              RIGHT ORDER SUMMARY
-          ================================================= */}
+          {/* RIGHT ORDER SUMMARY */}
 
           <motion.aside
             initial={{
@@ -996,7 +876,7 @@ export default function CheckoutPage() {
               delay: 0.15,
               ease: "easeOut",
             }}
-            className="h-fit"
+            className="h-fit min-w-0"
           >
 
             <motion.div
@@ -1006,10 +886,10 @@ export default function CheckoutPage() {
               transition={{
                 duration: 0.25,
               }}
-              className="bg-white rounded-3xl shadow-sm p-6 border border-black/[0.03]"
+              className="rounded-2xl border border-black/[0.03] bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6"
             >
 
-              {/* SUMMARY TITLE */}
+              {/* TITLE */}
 
               <div className="flex items-center gap-3">
 
@@ -1022,22 +902,20 @@ export default function CheckoutPage() {
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="text-3xl"
+                  className="shrink-0 text-2xl sm:text-3xl"
                 >
                   🛒
                 </motion.div>
 
-                <h2 className="text-xl font-extrabold text-[#7b1e1e]">
+                <h2 className="text-xl font-extrabold text-[#7b1e1e] sm:text-2xl">
                   Order Summary
                 </h2>
 
               </div>
 
-              {/* =================================================
-                  PRODUCTS
-              ================================================= */}
+              {/* PRODUCTS */}
 
-              <div className="mt-6 space-y-3">
+              <div className="mt-5 space-y-2 sm:mt-6 sm:space-y-3">
 
                 {cart.map(
                   (item, index) => (
@@ -1055,36 +933,39 @@ export default function CheckoutPage() {
                         duration: 0.4,
                         delay:
                           0.25 +
-                          index *
-                            0.1,
+                          index * 0.1,
                       }}
                       whileHover={{
                         x: 4,
                       }}
-                      className="flex justify-between gap-4 p-3 rounded-xl hover:bg-[#f7f5f1] transition"
+                      className="flex min-w-0 items-start justify-between gap-3 rounded-xl p-3 transition hover:bg-[#f7f5f1]"
                     >
 
-                      <div>
+                      <div className="min-w-0">
 
-                        <p className="font-bold text-gray-800">
+                        <p className="break-words text-sm font-bold text-gray-800 sm:text-base">
                           {item.name}
                         </p>
 
-                        <p className="text-sm text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
                           ₹{item.price} ×{" "}
                           {item.quantity}
                         </p>
 
                       </div>
 
-                      <p className="font-bold whitespace-nowrap">
+                      <p className="shrink-0 whitespace-nowrap text-sm font-bold sm:text-base">
                         ₹
-                        {Number(
-                          item.price
-                        ) *
+                        {(
+                          Number(
+                            item.price
+                          ) *
                           Number(
                             item.quantity
-                          )}
+                          )
+                        ).toLocaleString(
+                          "en-IN"
+                        )}
                       </p>
 
                     </motion.div>
@@ -1093,9 +974,7 @@ export default function CheckoutPage() {
 
               </div>
 
-              {/* =================================================
-                  TOTAL
-              ================================================= */}
+              {/* TOTAL */}
 
               <motion.div
                 initial={{
@@ -1110,7 +989,7 @@ export default function CheckoutPage() {
                   duration: 0.5,
                   delay: 0.6,
                 }}
-                className="border-t mt-6 pt-5 flex justify-between text-xl font-extrabold text-[#7b1e1e]"
+                className="mt-5 flex items-center justify-between border-t pt-4 text-lg font-extrabold text-[#7b1e1e] sm:mt-6 sm:pt-5 sm:text-xl"
               >
 
                 <span>
@@ -1129,14 +1008,15 @@ export default function CheckoutPage() {
                     duration: 0.3,
                   }}
                 >
-                  ₹{total}
+                  ₹
+                  {total.toLocaleString(
+                    "en-IN"
+                  )}
                 </motion.span>
 
               </motion.div>
 
-              {/* =================================================
-                  WHATSAPP INFORMATION
-              ================================================= */}
+              {/* WHATSAPP INFO */}
 
               <motion.div
                 initial={{
@@ -1154,7 +1034,7 @@ export default function CheckoutPage() {
                 whileHover={{
                   scale: 1.02,
                 }}
-                className="mt-6 bg-[#eafaf0] border border-green-100 rounded-2xl p-4"
+                className="mt-5 rounded-2xl border border-green-100 bg-[#eafaf0] p-3.5 sm:mt-6 sm:p-4"
               >
 
                 <div className="flex items-start gap-3">
@@ -1171,21 +1051,19 @@ export default function CheckoutPage() {
                       duration: 2,
                       repeat: Infinity,
                     }}
-                    className="text-2xl"
+                    className="shrink-0 text-xl sm:text-2xl"
                   >
                     📱
                   </motion.div>
 
-                  <div>
+                  <div className="min-w-0">
 
                     <p className="text-sm font-extrabold text-green-700">
                       WhatsApp Order
                     </p>
 
-                    <p className="text-xs text-gray-600 mt-1 leading-relaxed">
-                      No online payment is required.
-                      Your order details will be sent
-                      directly to Morya on WhatsApp.
+                    <p className="mt-1 text-xs leading-5 text-gray-600 sm:leading-relaxed">
+                      No online payment is required. Your order details will be sent directly to Morya on WhatsApp.
                     </p>
 
                   </div>
@@ -1194,9 +1072,7 @@ export default function CheckoutPage() {
 
               </motion.div>
 
-              {/* =================================================
-                  PAYMENT INFORMATION
-              ================================================= */}
+              {/* PAYMENT */}
 
               <motion.div
                 initial={{
@@ -1209,10 +1085,10 @@ export default function CheckoutPage() {
                   duration: 0.5,
                   delay: 0.9,
                 }}
-                className="mt-4 flex items-center gap-2 text-xs text-gray-500"
+                className="mt-4 flex items-start gap-2 text-xs leading-5 text-gray-500"
               >
 
-                <span>
+                <span className="shrink-0">
                   📦
                 </span>
 
