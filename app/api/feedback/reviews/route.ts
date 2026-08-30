@@ -21,61 +21,74 @@ const defaultReviews: Review[] = [];
 
 export async function GET() {
   try {
-    const filePath = path.join(
+    const feedbackDir = path.join(
       process.cwd(),
-      "feedback-data",
+      "feedback-data"
+    );
+
+    const filePath = path.join(
+      feedbackDir,
       "feedback.json"
     );
 
-    console.log("Reading reviews file:", filePath);
-
-    if (!fs.existsSync(filePath)) {
-      console.warn(
-        "feedback.json not found. Returning empty reviews."
-      );
-
-      return NextResponse.json(defaultReviews, {
-        status: 200,
-        headers: {
-          "Cache-Control": "no-store",
-        },
+    // Create folder if it does not exist
+    if (!fs.existsSync(feedbackDir)) {
+      fs.mkdirSync(feedbackDir, {
+        recursive: true,
       });
     }
 
-    const file = fs.readFileSync(filePath, "utf8");
+    // Create JSON file if it does not exist
+    if (!fs.existsSync(filePath)) {
+      fs.writeFileSync(
+        filePath,
+        JSON.stringify(defaultReviews, null, 2),
+        "utf8"
+      );
+    }
+
+    const file = fs.readFileSync(
+      filePath,
+      "utf8"
+    );
 
     const reviews = JSON.parse(file);
 
     if (!Array.isArray(reviews)) {
-      console.warn(
-        "feedback.json does not contain an array."
+      return NextResponse.json(
+        defaultReviews,
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
       );
+    }
 
-      return NextResponse.json(defaultReviews, {
+    return NextResponse.json(
+      reviews,
+      {
         status: 200,
         headers: {
           "Cache-Control": "no-store",
         },
-      });
-    }
-
-    return NextResponse.json(reviews, {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    });
+      }
+    );
   } catch (error) {
     console.error(
-      "Reviews loading error:",
+      "Reviews API error:",
       error
     );
 
-    return NextResponse.json(defaultReviews, {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    });
+    return NextResponse.json(
+      defaultReviews,
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   }
 }

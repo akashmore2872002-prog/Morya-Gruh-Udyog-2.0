@@ -1,87 +1,131 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import ProductCard from "./ProductCard";
 
-interface Product {
+type Product = {
   id: string;
   name: string;
   description: string;
   price: number;
+  weight: string;
   image: string;
   stock: number;
-  category?: string;
-}
+};
 
-const categories = [
-  "All",
-  "Chakli",
-  "Ladoo",
-  "Faral",
-  "Snacks",
-];
+type Category =
+  | "All"
+  | "Chakli"
+  | "Ladoo"
+  | "Faral"
+  | "Snacks";
 
-function getProductCategory(product: Product) {
-  if (product.category) {
-    return product.category;
-  }
+function getCategory(
+  product: Product
+): Category {
+  const name =
+    product.name.toLowerCase();
 
-  const name = product.name.toLowerCase();
-
-  if (name.includes("chakli")) {
+  if (
+    name.includes("chakli")
+  ) {
     return "Chakli";
   }
 
   if (
-    name.includes("ladoo") ||
-    name.includes("laddu")
+    name.includes("ladoo")
   ) {
     return "Ladoo";
   }
 
   if (
-    name.includes("faral") ||
+    name.includes("shankarpali") ||
     name.includes("karanji") ||
-    name.includes("shankarpali")
+    name.includes("sajuri")
   ) {
     return "Faral";
   }
 
-  return "Snacks";
+  if (
+    name.includes("chivda") ||
+    name.includes("bhadang")
+  ) {
+    return "Snacks";
+  }
+
+  return "Faral";
 }
 
 export default function Products() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [activeCategory, setActiveCategory] =
-    useState("All");
+  const searchParams =
+    useSearchParams();
 
-  const [searchQuery, setSearchQuery] =
-    useState("");
+  const categoryFromUrl =
+    searchParams.get("category");
 
-  const [loading, setLoading] =
-    useState(true);
+  const [
+    products,
+    setProducts,
+  ] = useState<Product[]>([]);
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true);
+
+  const [
+    error,
+    setError,
+  ] = useState("");
+
+  const [
+    selectedCategory,
+    setSelectedCategory,
+  ] = useState<Category>("All");
+
+  /*
+   * READ CATEGORY FROM URL
+   *
+   * Example:
+   * /?category=Chakli#products
+   *
+   * This makes the Category cards
+   * show only that category.
+   */
 
   useEffect(() => {
-    const params = new URLSearchParams(
-      window.location.search
-    );
-
-    const search = params.get("search");
-
-    if (search) {
-      setSearchQuery(search);
+    if (
+      categoryFromUrl === "Chakli" ||
+      categoryFromUrl === "Ladoo" ||
+      categoryFromUrl === "Faral" ||
+      categoryFromUrl === "Snacks"
+    ) {
+      setSelectedCategory(
+        categoryFromUrl
+      );
+    } else {
+      setSelectedCategory("All");
     }
-  }, []);
+  }, [categoryFromUrl]);
 
-  useEffect(() => {
-    async function loadProducts() {
+  /*
+   * LOAD PRODUCTS
+   */
+
+  const loadProducts =
+    async () => {
       try {
-        const response = await fetch(
-          "/api/products",
-          {
-            cache: "no-store",
-          }
-        );
+        setLoading(true);
+        setError("");
+
+        const response =
+          await fetch(
+            "/api/products",
+            {
+              cache: "no-store",
+            }
+          );
 
         if (!response.ok) {
           throw new Error(
@@ -92,301 +136,327 @@ export default function Products() {
         const data =
           await response.json();
 
+        if (
+          !data ||
+          !Array.isArray(
+            data.products
+          )
+        ) {
+          throw new Error(
+            "Invalid product data"
+          );
+        }
+
+        const normalized =
+          data.products.map(
+            (
+              product: Partial<Product>,
+              index: number
+            ) => ({
+              id:
+                product.id ||
+                `product-${index}`,
+
+              name:
+                product.name ||
+                "Morya Product",
+
+              description:
+                product.description ||
+                "Fresh homemade traditional product.",
+
+              price:
+                typeof product.price ===
+                "number"
+                  ? product.price
+                  : Number(
+                      product.price
+                    ) || 0,
+
+              weight:
+                product.weight ||
+                "1 kg",
+
+              image:
+                typeof product.image ===
+                  "string" &&
+                product.image.trim() !==
+                  ""
+                  ? product.image
+                  : "/products/chakli.jpg",
+
+              stock:
+                typeof product.stock ===
+                "number"
+                  ? product.stock
+                  : Number(
+                      product.stock
+                    ) || 0,
+            })
+          );
+
         setProducts(
-          data.products || []
+          normalized
         );
       } catch (error) {
         console.error(
           "Products loading error:",
           error
         );
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load products"
+        );
       } finally {
         setLoading(false);
       }
-    }
+    };
 
+  useEffect(() => {
     loadProducts();
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    const query =
-      searchQuery.trim().toLowerCase();
+  /*
+   * FILTER PRODUCTS
+   */
 
-    return products.filter((product) => {
-      const matchesCategory =
-        activeCategory === "All" ||
-        getProductCategory(product) ===
-          activeCategory;
+  const filteredProducts =
+    useMemo(() => {
+      if (
+        selectedCategory ===
+        "All"
+      ) {
+        return products;
+      }
 
-      const matchesSearch =
-        query === "" ||
-        product.name
-          .toLowerCase()
-          .includes(query) ||
-        product.description
-          .toLowerCase()
-          .includes(query);
-
-      return (
-        matchesCategory &&
-        matchesSearch
+      return products.filter(
+        (product) =>
+          getCategory(
+            product
+          ) ===
+          selectedCategory
       );
-    });
-  }, [
-    products,
-    activeCategory,
-    searchQuery,
-  ]);
+    }, [
+      products,
+      selectedCategory,
+    ]);
+
+  const categories: Category[] =
+    [
+      "All",
+      "Chakli",
+      "Ladoo",
+      "Faral",
+      "Snacks",
+    ];
 
   return (
     <section
       id="products"
-      className="relative overflow-hidden bg-[#fffdf8] px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-20"
+      className="py-16 sm:py-20 bg-[#fffaf3]"
     >
 
-      {/* =========================
-          DECORATIVE BACKGROUND
-      ========================= */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
-      <div className="absolute -top-24 -left-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#d4a017]/10 blur-3xl pointer-events-none" />
-
-      <div className="absolute -bottom-24 -right-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#7b1e1e]/10 blur-3xl pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto">
-
-
-        {/* =========================
-            HEADER
-        ========================= */}
+        {/* HEADER */}
 
         <div className="text-center max-w-3xl mx-auto">
 
-          <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#d4a017]">
-            Morya Gruh Udyog
+          <p className="text-sm font-extrabold tracking-[0.2em] uppercase text-[#a15c32]">
+            Our Homemade Collection
           </p>
 
-          <h2 className="mt-2 text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#7b1e1e] leading-tight">
-            Our Products
+          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#24120f]">
+            Traditional Taste,
+            <span className="text-[#7b1e1e]">
+              {" "}
+              Made With Love
+            </span>
           </h2>
 
-          <p className="mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg text-gray-500 leading-relaxed px-2">
-            Discover authentic Maharashtrian flavours,
-            homemade with care.
+          <p className="mt-4 text-gray-600">
+            Fresh homemade Maharashtrian
+            delicacies prepared with
+            traditional recipes and
+            quality ingredients.
           </p>
 
         </div>
 
+        {/* CATEGORY FILTER */}
 
-        {/* =========================
-            CATEGORY FILTER
-        ========================= */}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
 
-        <div className="mt-8 sm:mt-10">
+          {categories.map(
+            (category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() =>
+                  setSelectedCategory(
+                    category
+                  )
+                }
+                className={`px-5 py-2.5 rounded-full font-bold text-sm transition ${
+                  selectedCategory ===
+                  category
+                    ? "bg-[#7b1e1e] text-white shadow-md"
+                    : "bg-white text-[#7b1e1e] border border-[#e7d7c4] hover:bg-[#fff0dc]"
+                }`}
+              >
+                {category}
+              </button>
+            )
+          )}
 
-          <div className="flex gap-2.5 sm:gap-3 overflow-x-auto sm:flex-wrap sm:justify-center pb-2 sm:pb-0 scrollbar-hide">
+        </div>
 
-            {categories.map(
-              (category) => {
+        {/* LOADING */}
 
-                const active =
-                  activeCategory ===
-                  category;
+        {loading && (
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
 
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() =>
-                      setActiveCategory(
-                        category
-                      )
-                    }
-                    className={`shrink-0 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-bold text-sm transition-all duration-300 active:scale-95 ${
-                      active
-                        ? "bg-[#7b1e1e] text-white shadow-lg"
-                        : "bg-white text-[#7b1e1e] border border-[#eadfd5] hover:bg-[#fff3dc]"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              }
+            {Array.from({
+              length: 8,
+            }).map(
+              (_, index) => (
+                <div
+                  key={index}
+                  className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#eadfce] animate-pulse"
+                >
+
+                  <div className="aspect-square bg-gray-200" />
+
+                  <div className="p-5">
+
+                    <div className="h-6 bg-gray-200 rounded w-3/4" />
+
+                    <div className="mt-3 h-4 bg-gray-200 rounded w-full" />
+
+                    <div className="mt-2 h-4 bg-gray-200 rounded w-2/3" />
+
+                    <div className="mt-5 h-8 bg-gray-200 rounded w-1/2" />
+
+                    <div className="mt-5 h-11 bg-gray-200 rounded-full" />
+
+                  </div>
+
+                </div>
+              )
             )}
 
           </div>
-
-        </div>
-
-
-        {/* =========================
-            SEARCH RESULT
-        ========================= */}
-
-        {!loading &&
-          searchQuery && (
-
-            <div className="mt-7 sm:mt-8">
-
-              <p className="text-xs sm:text-sm text-gray-500">
-
-                Search results for{" "}
-
-                <span className="font-bold text-[#7b1e1e]">
-                  &quot;{searchQuery}&quot;
-                </span>
-
-                {" "}—{" "}
-
-                <span className="font-bold text-[#7b1e1e]">
-                  {
-                    filteredProducts.length
-                  }
-                </span>
-
-                {" "}
-                product
-                {filteredProducts.length !==
-                1
-                  ? "s"
-                  : ""}
-
-              </p>
-
-            </div>
-
-          )}
-
-
-        {/* =========================
-            NORMAL RESULT COUNT
-        ========================= */}
-
-        {!loading &&
-          !searchQuery && (
-
-            <div className="mt-7 sm:mt-8">
-
-              <p className="text-xs sm:text-sm text-gray-500">
-
-                Showing{" "}
-
-                <span className="font-bold text-[#7b1e1e]">
-                  {
-                    filteredProducts.length
-                  }
-                </span>
-
-                {" "}
-                product
-                {filteredProducts.length !==
-                1
-                  ? "s"
-                  : ""}
-
-              </p>
-
-            </div>
-
-          )}
-
-
-        {/* =========================
-            LOADING
-        ========================= */}
-
-        {loading && (
-
-          <div className="mt-14 text-center">
-
-            <div className="inline-block w-9 h-9 border-4 border-gray-200 border-t-[#7b1e1e] rounded-full animate-spin" />
-
-            <p className="mt-4 text-sm sm:text-base text-gray-500">
-              Loading products...
-            </p>
-
-          </div>
-
         )}
 
-
-        {/* =========================
-            PRODUCTS
-        ========================= */}
+        {/* ERROR */}
 
         {!loading &&
-          filteredProducts.length >
-            0 && (
+          error && (
+            <div className="mt-12 max-w-xl mx-auto bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 mt-7 sm:mt-8">
+              <p className="text-red-700 font-bold">
+                Unable to load products
+              </p>
 
-              {filteredProducts.map(
-                (product) => (
-
-                  <ProductCard
-                    key={product.id}
-                    id={product.id}
-                    name={product.name}
-                    description={
-                      product.description
-                    }
-                    price={`₹${product.price}`}
-                    image={
-                      product.image
-                    }
-                  />
-
-                )
-              )}
-
-            </div>
-
-          )}
-
-
-        {/* =========================
-            NO RESULTS
-        ========================= */}
-
-        {!loading &&
-          filteredProducts.length ===
-            0 && (
-
-            <div className="mt-10 sm:mt-12 max-w-xl mx-auto text-center bg-white rounded-3xl p-7 sm:p-10 shadow-sm border border-[#eadfd5]">
-
-              <div className="text-5xl">
-                🔍
-              </div>
-
-              <h3 className="mt-5 text-xl sm:text-2xl font-bold text-[#7b1e1e]">
-                No products found
-              </h3>
-
-              <p className="mt-2 text-sm sm:text-base text-gray-500">
-                Try another product name
-                or category.
+              <p className="text-red-600 text-sm mt-2">
+                {error}
               </p>
 
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setActiveCategory(
-                    "All"
-                  );
-
-                  window.history.replaceState(
-                    {},
-                    "",
-                    "/#products"
-                  );
-                }}
-                className="mt-6 px-6 py-3 rounded-full bg-[#7b1e1e] text-white font-bold hover:bg-[#5e1515] transition active:scale-95"
+                onClick={
+                  loadProducts
+                }
+                className="mt-5 bg-[#7b1e1e] text-white px-6 py-3 rounded-full font-bold"
               >
-                View All Products
+                Try Again
               </button>
 
             </div>
+          )}
 
+        {/* PRODUCTS */}
+
+        {!loading &&
+          !error &&
+          filteredProducts.length >
+            0 && (
+            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+              {filteredProducts.map(
+                (product) => (
+                  <ProductCard
+                    key={
+                      product.id
+                    }
+                    id={
+                      product.id
+                    }
+                    name={
+                      product.name
+                    }
+                    description={
+                      product.description
+                    }
+                    price={
+                      product.price
+                    }
+                    weight={
+                      product.weight
+                    }
+                    image={
+                      product.image
+                    }
+                    stock={
+                      product.stock
+                    }
+                  />
+                )
+              )}
+
+            </div>
+          )}
+
+        {/* NO PRODUCTS */}
+
+        {!loading &&
+          !error &&
+          filteredProducts.length ===
+            0 && (
+            <div className="mt-12 text-center">
+
+              <div className="text-5xl">
+                🍘
+              </div>
+
+              <h3 className="mt-4 text-xl font-bold text-[#24120f]">
+                No products found
+              </h3>
+
+              <p className="mt-2 text-gray-500">
+                Try another category.
+              </p>
+
+            </div>
+          )}
+
+        {/* PRODUCT COUNT */}
+
+        {!loading &&
+          !error &&
+          products.length >
+            0 && (
+            <p className="mt-10 text-center text-sm text-gray-500">
+              Showing{" "}
+              {
+                filteredProducts.length
+              }{" "}
+              of{" "}
+              {products.length}{" "}
+              products
+            </p>
           )}
 
       </div>

@@ -3,7 +3,6 @@ import Hero from "@/components/Hero";
 import Categories from "@/components/Categories";
 import Products from "@/components/Products";
 import WhyChoose from "@/components/WhyChoose";
-import FestivalCollection from "@/components/FestivalCollection";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Reviews from "@/components/Reviews";
@@ -24,8 +23,6 @@ export default function Home() {
       <Products />
 
       <WhyChoose />
-
-      <FestivalCollection />
 
       <About />
 

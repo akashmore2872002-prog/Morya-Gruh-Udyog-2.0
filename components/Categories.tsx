@@ -5,27 +5,27 @@ import Link from "next/link";
 const categories = [
   {
     name: "Chakli",
-    description: "Crispy traditional homemade chakli",
-    image: "/products/chakli.jpg",
+    description:
+      "Crispy traditional homemade chakli",
+    image:
+      "/products/Bhajani%20Chakli.jpg",
     category: "Chakli",
   },
   {
     name: "Ladoo",
-    description: "Fresh and delicious homemade ladoo",
-    image: "/products/ladoo.jpg",
+    description:
+      "Fresh and delicious homemade ladoo",
+    image:
+      "/products/Besan%20Ladoos.jpg",
     category: "Ladoo",
   },
   {
     name: "Diwali Faral",
-    description: "Traditional festive favourites",
-    image: "/products/faral.jpg",
+    description:
+      "Traditional festive favourites",
+    image:
+      "/products/Homemade%20Faral%20Thali.jpg",
     category: "Faral",
-  },
-  {
-    name: "Special Snacks",
-    description: "Authentic homemade Maharashtrian snacks",
-    image: "/products/chakli.jpg",
-    category: "Snacks",
   },
 ];
 
@@ -36,9 +36,7 @@ export default function Categories() {
       className="relative overflow-hidden bg-[#fff8e8] py-14 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8"
     >
 
-      {/* =========================
-          DECORATIVE BACKGROUND
-      ========================= */}
+      {/* BACKGROUND */}
 
       <div className="absolute -top-24 -right-24 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#d4a017]/10 blur-3xl pointer-events-none" />
 
@@ -46,9 +44,7 @@ export default function Categories() {
 
       <div className="relative max-w-7xl mx-auto">
 
-        {/* =========================
-            HEADING
-        ========================= */}
+        {/* HEADING */}
 
         <div className="text-center mb-9 sm:mb-11 lg:mb-12">
 
@@ -61,90 +57,94 @@ export default function Categories() {
           </h2>
 
           <p className="max-w-2xl mx-auto text-gray-600 mt-3 sm:mt-4 text-sm sm:text-base lg:text-lg leading-relaxed px-2">
-            Discover authentic homemade favourites prepared with
-            traditional taste and quality ingredients.
+            Discover authentic homemade favourites
+            prepared with traditional taste and
+            quality ingredients.
           </p>
 
         </div>
 
+        {/* CATEGORY GRID */}
 
-        {/* =========================
-            CATEGORY GRID
-        ========================= */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          {categories.map(
+            (category) => (
 
-          {categories.map((category) => (
+              <Link
+                key={category.name}
+                href={`/?category=${encodeURIComponent(
+                  category.category
+                )}#products`}
+                className="group block h-full"
+              >
 
-            <Link
-              key={category.name}
-              href={`/?category=${encodeURIComponent(
-                category.category
-              )}#products`}
-              className="group block h-full"
-            >
+                <div className="h-full bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl border border-[#ead9ad]/40 transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]">
 
-              <div className="h-full bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl border border-[#ead9ad]/40 transition-all duration-300 hover:-translate-y-1 active:scale-[0.98]">
+                  {/* IMAGE */}
 
-                {/* =========================
-                    IMAGE
-                ========================= */}
+                  <div className="relative h-52 sm:h-56 lg:h-64 overflow-hidden bg-[#fff8e8]">
 
-                <div className="relative h-40 xs:h-44 sm:h-52 lg:h-56 overflow-hidden">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      loading="lazy"
+                      onError={(event) => {
+                        console.error(
+                          "Category image failed:",
+                          category.image
+                        );
 
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                        event.currentTarget.src =
+                          "/products/Bhajani%20Chakli.jpg";
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
 
-                  {/* Dark overlay */}
+                    {/* OVERLAY */}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent pointer-events-none" />
 
-                  {/* Category name */}
+                    {/* CATEGORY NAME */}
 
-                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
+                    <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4">
 
-                    <h3 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-white leading-tight">
-                      {category.name}
-                    </h3>
+                      <h3 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-white leading-tight">
+                        {category.name}
+                      </h3>
+
+                    </div>
+
+                  </div>
+
+                  {/* CONTENT */}
+
+                  <div className="p-4 sm:p-5">
+
+                    <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed min-h-[48px]">
+                      {category.description}
+                    </p>
+
+                    <div className="mt-3 sm:mt-4 flex items-center justify-between">
+
+                      <span className="text-sm sm:text-base text-[#7b1e1e] font-extrabold group-hover:text-[#d4a017] transition-colors">
+                        Explore
+                      </span>
+
+                      <span className="text-lg sm:text-xl text-[#7b1e1e] group-hover:text-[#d4a017] group-hover:translate-x-1 transition-all">
+                        →
+                      </span>
+
+                    </div>
 
                   </div>
 
                 </div>
 
+              </Link>
 
-                {/* =========================
-                    CONTENT
-                ========================= */}
-
-                <div className="p-3 sm:p-5">
-
-                  <p className="text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed min-h-[48px] sm:min-h-[48px]">
-                    {category.description}
-                  </p>
-
-                  <div className="mt-3 sm:mt-4 flex items-center justify-between">
-
-                    <span className="text-sm sm:text-base text-[#7b1e1e] font-extrabold group-hover:text-[#d4a017] transition-colors">
-                      Explore
-                    </span>
-
-                    <span className="text-lg sm:text-xl text-[#7b1e1e] group-hover:text-[#d4a017] group-hover:translate-x-1 transition-all">
-                      →
-                    </span>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </Link>
-
-          ))}
+            )
+          )}
 
         </div>
 

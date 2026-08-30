@@ -3,24 +3,162 @@
     "id": "chakli",
     "name": "Bhajani Chakli",
     "description": "Traditional crispy homemade chakli made with authentic bhajani.",
-    "price": 180,
-    "image": "/products/chakli.jpg",
+    "price": 450,
+    "weight": "1 kg",
+    "image": "/products/Bhajani%20Chakli.jpg",
     "stock": 50
   },
   {
-    "id": "ladoo",
-    "name": "Special Ladoo",
-    "description": "Fresh homemade ladoo prepared with traditional ingredients.",
-    "price": 250,
-    "image": "/products/ladoo.jpg",
+    "id": "karanji",
+    "name": "Karanji",
+    "description": "Traditional homemade crispy and delicious karanji.",
+    "price": 400,
+    "weight": "1 kg",
+    "image": "/products/Karanji.jpg",
     "stock": 50
   },
   {
-    "id": "faral",
-    "name": "Diwali Faral",
-    "description": "A delicious collection of traditional homemade festive snacks.",
+    "id": "sajuri",
+    "name": "Sajuri",
+    "description": "Traditional homemade Maharashtrian sweet.",
     "price": 500,
-    "image": "/products/faral.jpg",
+    "weight": "1 kg",
+    "image": "/products/Sajuri.jpg",
+    "stock": 50
+  },
+  {
+    "id": "besan-ladoo",
+    "name": "Besan Ladoo",
+    "description": "Fresh homemade besan ladoo prepared traditionally.",
+    "price": 650,
+    "weight": "1 kg",
+    "image": "/products/Besan%20Ladoos.jpg",
+    "stock": 50
+  },
+  {
+    "id": "rava-ladoo",
+    "name": "Rava Ladoo",
+    "description": "Soft and delicious traditional rava ladoo.",
+    "price": 550,
+    "weight": "1 kg",
+    "image": "/products/rava%20ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "motichoor-ladoo",
+    "name": "Motichoor Ladoo",
+    "description": "Delicious traditional motichoor ladoo.",
+    "price": 550,
+    "weight": "1 kg",
+    "image": "/products/Motichoor%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "sweet-shankarpali",
+    "name": "Sweet Shankarpali",
+    "description": "Crispy and sweet traditional shankarpali.",
+    "price": 400,
+    "weight": "1 kg",
+    "image": "/products/God%20Shankarpali.jpg",
+    "stock": 50
+  },
+  {
+    "id": "tikhat-shankarpali",
+    "name": "Tikhat Shankarpali",
+    "description": "Crispy spicy traditional shankarpali.",
+    "price": 400,
+    "weight": "1 kg",
+    "image": "/products/Tikhat%20Shankarpali.jpg",
+    "stock": 50
+  },
+  {
+    "id": "dink-ladoo",
+    "name": "Dink Ladoo",
+    "description": "Nutritious traditional homemade dink ladoo.",
+    "price": 850,
+    "weight": "1 kg",
+    "image": "/products/Dink%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "khajur-dry-fruit-ladoo",
+    "name": "Khajur Dry Fruit Ladoo",
+    "description": "Premium dry fruit and date ladoo.",
+    "price": 1250,
+    "weight": "1 kg",
+    "image": "/products/Khajur%20Dry%20Fruit%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "shengdana-ladoo",
+    "name": "Shengdana Ladoo (Peanut)",
+    "description": "Traditional peanut jaggery ladoo.",
+    "price": 500,
+    "weight": "1 kg",
+    "image": "/products/Rustic%20Shengdana%20(Peanut%20Jaggery)%20Ladoos.jpg",
+    "stock": 50
+  },
+  {
+    "id": "nachni-ladoo",
+    "name": "Nachni Ladoo",
+    "description": "Healthy homemade nachni ladoo.",
+    "price": 700,
+    "weight": "1 kg",
+    "image": "/products/Nachni%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "yellow-moong-dal-ladoo",
+    "name": "Yellow Moong Dal Ladoo",
+    "description": "Traditional homemade yellow moong dal ladoo.",
+    "price": 650,
+    "weight": "1 kg",
+    "image": "/products/Yellow%20Moong%20Dal%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "green-moong-dal-ladoo",
+    "name": "Green Moong Dal Ladoo",
+    "description": "Traditional homemade green moong dal ladoo.",
+    "price": 650,
+    "weight": "1 kg",
+    "image": "/products/Green%20Moong%20Dal%20Ladoo.jpg",
+    "stock": 50
+  },
+  {
+    "id": "methi-dink-ladoo",
+    "name": "Methi Dink Ladoo",
+    "description": "Traditional nutritious methi dink ladoo.",
+    "price": 950,
+    "weight": "1 kg",
+    "image": "/products/Methi%20Ladoos.jpg",
+    "stock": 50
+  },
+  {
+    "id": "aliv-ladoo",
+    "name": "Aliv Ladoo",
+    "description": "Traditional homemade aliv ladoo.",
+    "price": 550,
+    "weight": "1 kg",
+    "image": "/products/Aliv%20Ladoos.jpg",
+    "stock": 50
+  },
+  {
+    "id": "chirmure-bhadang",
+    "name": "Chirmure Bhadang",
+    "description": "Crispy spicy homemade chirmure bhadang.",
+    "price": 400,
+    "weight": "1 kg",
+    "image": "/products/Chirmure%20Bhadang.jpg",
+    "stock": 50
+  },
+  {
+    "id": "chivda",
+    "name": "Chivda",
+    "description": "Traditional crispy homemade Maharashtrian chivda.",
+    "price": 400,
+    "weight": "1 kg",
+    "image": "/products/Poha%20Chivda.jpg",
     "stock": 50
   }
 ]

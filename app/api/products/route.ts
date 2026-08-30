@@ -2,13 +2,23 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
+export const runtime = "nodejs";
+
+type Category =
+  | "Chakli"
+  | "Ladoo"
+  | "Faral"
+  | "Snacks";
+
 type Product = {
   id: string;
   name: string;
   description: string;
   price: number;
+  weight: string;
   image: string;
   stock: number;
+  category: Category;
 };
 
 const defaultProducts: Product[] = [
@@ -17,71 +27,349 @@ const defaultProducts: Product[] = [
     name: "Bhajani Chakli",
     description:
       "Traditional crispy homemade chakli made with authentic bhajani.",
-    price: 180,
+    price: 450,
+    weight: "1 kg",
     image: "/products/chakli.jpg",
     stock: 50,
+    category: "Chakli",
   },
+
   {
-    id: "ladoo",
-    name: "Special Ladoo",
+    id: "karanji",
+    name: "Karanji",
     description:
-      "Fresh homemade ladoo prepared with traditional ingredients.",
-    price: 250,
-    image: "/products/ladoo.jpg",
+      "Traditional homemade Maharashtrian karanji.",
+    price: 400,
+    weight: "1 kg",
+    image: "/products/karanji.jpg",
     stock: 50,
+    category: "Faral",
   },
+
   {
-    id: "faral",
-    name: "Diwali Faral",
+    id: "sajuri",
+    name: "Sajuri",
     description:
-      "A delicious collection of traditional homemade festive snacks.",
+      "Traditional homemade Maharashtrian sweet.",
     price: 500,
-    image: "/products/faral.jpg",
+    weight: "1 kg",
+    image: "/products/sajuri.jpg",
     stock: 50,
+    category: "Faral",
+  },
+
+  {
+    id: "besan-ladoo",
+    name: "Besan Ladoo",
+    description:
+      "Delicious traditional besan ladoo prepared with quality ingredients.",
+    price: 650,
+    weight: "1 kg",
+    image: "/products/besan-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "rava-ladoo",
+    name: "Rava Ladoo",
+    description:
+      "Traditional homemade rava ladoo.",
+    price: 550,
+    weight: "1 kg",
+    image: "/products/rava-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "motichoor-ladoo",
+    name: "Motichoor Ladoo",
+    description:
+      "Soft and delicious traditional motichoor ladoo.",
+    price: 550,
+    weight: "1 kg",
+    image: "/products/motichoor-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "sweet-shankarpali",
+    name: "Sweet Shankarpali",
+    description:
+      "Crispy and delicious traditional sweet shankarpali.",
+    price: 400,
+    weight: "1 kg",
+    image: "/products/sweet-shankarpali.jpg",
+    stock: 50,
+    category: "Faral",
+  },
+
+  {
+    id: "tikhat-shankarpali",
+    name: "Tikhat Shankarpali",
+    description:
+      "Crispy spicy Maharashtrian-style shankarpali.",
+    price: 400,
+    weight: "1 kg",
+    image: "/products/tikhat-shankarpali.jpg",
+    stock: 50,
+    category: "Faral",
+  },
+
+  {
+    id: "dink-ladoo",
+    name: "Dink Ladoo",
+    description:
+      "Traditional nutritious dink ladoo.",
+    price: 850,
+    weight: "1 kg",
+    image: "/products/dink-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "khajur-dry-fruit-ladoo",
+    name: "Khajur Dry Fruit Ladoo",
+    description:
+      "Premium dates and dry fruit ladoo.",
+    price: 1250,
+    weight: "1 kg",
+    image: "/products/khajur-dry-fruit-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "shengdana-ladoo",
+    name: "Shengdana Ladoo (Peanut)",
+    description:
+      "Traditional homemade peanut ladoo.",
+    price: 500,
+    weight: "1 kg",
+    image: "/products/shengdana-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "nachni-ladoo",
+    name: "Nachni Ladoo",
+    description:
+      "Healthy and traditional nachni ladoo.",
+    price: 700,
+    weight: "1 kg",
+    image: "/products/nachni-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "yellow-moong-dal-ladoo",
+    name: "Yellow Moong Dal Ladoo",
+    description:
+      "Traditional homemade yellow moong dal ladoo.",
+    price: 650,
+    weight: "1 kg",
+    image: "/products/yellow-moong-dal-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "green-moong-dal-ladoo",
+    name: "Green Moong Dal Ladoo",
+    description:
+      "Traditional homemade green moong dal ladoo.",
+    price: 650,
+    weight: "1 kg",
+    image: "/products/green-moong-dal-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "methi-dink-ladoo",
+    name: "Methi Dink Ladoo",
+    description:
+      "Traditional methi and dink ladoo.",
+    price: 950,
+    weight: "1 kg",
+    image: "/products/methi-dink-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "aliv-ladoo",
+    name: "Aliv Ladoo",
+    description:
+      "Traditional nutritious aliv ladoo.",
+    price: 550,
+    weight: "1 kg",
+    image: "/products/aliv-ladoo.jpg",
+    stock: 50,
+    category: "Ladoo",
+  },
+
+  {
+    id: "chirmure-bhadang",
+    name: "Chirmure Bhadang",
+    description:
+      "Crispy spicy homemade chirmure bhadang.",
+    price: 400,
+    weight: "1 kg",
+    image: "/products/chirmure-bhadang.jpg",
+    stock: 50,
+    category: "Snacks",
+  },
+
+  {
+    id: "chivda",
+    name: "Chivda",
+    description:
+      "Traditional crispy homemade chivda.",
+    price: 400,
+    weight: "1 kg",
+    image: "/products/chivda.jpg",
+    stock: 50,
+    category: "Snacks",
   },
 ];
 
-function getProducts(): Product[] {
-  try {
-    const dataFile = path.join(
-      process.cwd(),
-      "product-data",
-      "products.json"
+const dataDir = path.join(
+  process.cwd(),
+  "product-data"
+);
+
+const dataFile = path.join(
+  dataDir,
+  "products.json"
+);
+
+function ensureDataFile() {
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, {
+      recursive: true,
+    });
+  }
+
+  if (!fs.existsSync(dataFile)) {
+    fs.writeFileSync(
+      dataFile,
+      JSON.stringify(
+        defaultProducts,
+        null,
+        2
+      ),
+      "utf8"
     );
+  }
+}
 
-    if (!fs.existsSync(dataFile)) {
-      console.warn(
-        "products.json not found. Using default products."
+function normalizeCategory(
+  category: unknown
+): Category {
+  if (
+    category === "Chakli" ||
+    category === "Ladoo" ||
+    category === "Faral" ||
+    category === "Snacks"
+  ) {
+    return category;
+  }
+
+  return "Faral";
+}
+
+function normalizeProduct(
+  product: Partial<Product>,
+  index: number
+): Product {
+  return {
+    id:
+      product.id ||
+      `product-${index + 1}`,
+
+    name:
+      product.name ||
+      "Morya Product",
+
+    description:
+      product.description ||
+      "Fresh homemade traditional product.",
+
+    price:
+      typeof product.price === "number"
+        ? product.price
+        : Number(product.price) || 0,
+
+    weight:
+      product.weight ||
+      "1 kg",
+
+    image:
+      typeof product.image === "string" &&
+      product.image.trim() !== ""
+        ? product.image
+        : "/products/chakli.jpg",
+
+    stock:
+      typeof product.stock === "number"
+        ? product.stock
+        : Number(product.stock) || 0,
+
+    category:
+      normalizeCategory(
+        product.category
+      ),
+  };
+}
+
+function getProducts(): Product[] {
+  ensureDataFile();
+
+  try {
+    const file =
+      fs.readFileSync(
+        dataFile,
+        "utf8"
       );
 
+    const parsed =
+      JSON.parse(file);
+
+    if (!Array.isArray(parsed)) {
       return defaultProducts;
     }
 
-    const file = fs.readFileSync(dataFile, "utf8");
-
-    const products = JSON.parse(file);
-
-    if (!Array.isArray(products)) {
-      console.warn(
-        "products.json does not contain an array. Using default products."
-      );
-
-      return defaultProducts;
-    }
-
-    return products;
+    return parsed.map(
+      (product, index) =>
+        normalizeProduct(
+          product,
+          index
+        )
+    );
   } catch (error) {
-    console.error("Products read error:", error);
+    console.error(
+      "Products read error:",
+      error
+    );
 
     return defaultProducts;
   }
 }
 
-/* GET PRODUCTS */
+/* =========================
+   GET
+========================= */
 
 export async function GET() {
   try {
-    const products = getProducts();
+    const products =
+      getProducts();
 
     return NextResponse.json(
       {
@@ -91,18 +379,24 @@ export async function GET() {
       {
         status: 200,
         headers: {
-          "Cache-Control": "no-store",
+          "Cache-Control":
+            "no-store, no-cache, must-revalidate",
         },
       }
     );
   } catch (error) {
-    console.error("GET products error:", error);
+    console.error(
+      "GET products error:",
+      error
+    );
 
     return NextResponse.json(
       {
         success: false,
-        error: "Unable to load products.",
-        products: defaultProducts,
+        error:
+          "Unable to load products.",
+        products:
+          defaultProducts,
       },
       {
         status: 200,
@@ -111,32 +405,36 @@ export async function GET() {
   }
 }
 
-/*
- * POST and DELETE are kept for local/admin use.
- *
- * Important:
- * Vercel's filesystem is not a permanent database.
- * Products added/deleted through these endpoints
- * should eventually be moved to a real database.
- */
+/* =========================
+   POST
+========================= */
 
-export async function POST(request: Request) {
+export async function POST(
+  request: Request
+) {
   try {
-    const body = await request.json();
+    const body =
+      await request.json();
 
     const {
       name,
       description,
       price,
+      weight,
       image,
       stock,
+      category,
     } = body;
 
-    if (!name || price === undefined) {
+    if (
+      !name ||
+      price === undefined
+    ) {
       return NextResponse.json(
         {
           success: false,
-          error: "Product name and price are required.",
+          error:
+            "Product name and price are required.",
         },
         {
           status: 400,
@@ -144,45 +442,65 @@ export async function POST(request: Request) {
       );
     }
 
-    const dataDir = path.join(
-      process.cwd(),
-      "product-data"
-    );
-
-    const dataFile = path.join(
-      dataDir,
-      "products.json"
-    );
-
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, {
-        recursive: true,
-      });
-    }
-
-    const products = getProducts();
+    const products =
+      getProducts();
 
     const newProduct: Product = {
-      id: `product-${Date.now()}`,
-      name: String(name),
-      description: String(description || ""),
-      price: Number(price),
-      image: String(image || ""),
-      stock: Number(stock || 0),
+      id:
+        `product-${Date.now()}`,
+
+      name:
+        String(name),
+
+      description:
+        String(
+          description || ""
+        ),
+
+      price:
+        Number(price),
+
+      weight:
+        String(
+          weight || "1 kg"
+        ),
+
+      image:
+        typeof image === "string" &&
+        image.trim() !== ""
+          ? image
+          : "/products/chakli.jpg",
+
+      stock:
+        Number(stock) || 0,
+
+      category:
+        normalizeCategory(
+          category
+        ),
     };
 
-    products.push(newProduct);
+    products.push(
+      newProduct
+    );
+
+    ensureDataFile();
 
     fs.writeFileSync(
       dataFile,
-      JSON.stringify(products, null, 2),
+      JSON.stringify(
+        products,
+        null,
+        2
+      ),
       "utf8"
     );
 
     return NextResponse.json(
       {
         success: true,
-        product: newProduct,
+        product:
+          newProduct,
         products,
       },
       {
@@ -190,12 +508,16 @@ export async function POST(request: Request) {
       }
     );
   } catch (error) {
-    console.error("POST product error:", error);
+    console.error(
+      "POST product error:",
+      error
+    );
 
     return NextResponse.json(
       {
         success: false,
-        error: "Unable to create product.",
+        error:
+          "Unable to create product.",
       },
       {
         status: 500,
@@ -204,17 +526,26 @@ export async function POST(request: Request) {
   }
 }
 
-export async function DELETE(request: Request) {
-  try {
-    const body = await request.json();
+/* =========================
+   DELETE
+========================= */
 
-    const id = body.id;
+export async function DELETE(
+  request: Request
+) {
+  try {
+    const body =
+      await request.json();
+
+    const id =
+      body.id;
 
     if (!id) {
       return NextResponse.json(
         {
           success: false,
-          error: "Product ID is required.",
+          error:
+            "Product ID is required.",
         },
         {
           status: 400,
@@ -222,23 +553,21 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const dataFile = path.join(
-      process.cwd(),
-      "product-data",
-      "products.json"
-    );
+    const products =
+      getProducts();
 
-    const products = getProducts();
+    const exists =
+      products.some(
+        (product) =>
+          product.id === id
+      );
 
-    const productExists = products.some(
-      (product) => product.id === id
-    );
-
-    if (!productExists) {
+    if (!exists) {
       return NextResponse.json(
         {
           success: false,
-          error: "Product not found.",
+          error:
+            "Product not found.",
         },
         {
           status: 404,
@@ -246,33 +575,40 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const updatedProducts = products.filter(
-      (product) => product.id !== id
-    );
-
-    if (fs.existsSync(dataFile)) {
-      fs.writeFileSync(
-        dataFile,
-        JSON.stringify(
-          updatedProducts,
-          null,
-          2
-        ),
-        "utf8"
+    const updatedProducts =
+      products.filter(
+        (product) =>
+          product.id !== id
       );
-    }
+
+    ensureDataFile();
+
+    fs.writeFileSync(
+      dataFile,
+      JSON.stringify(
+        updatedProducts,
+        null,
+        2
+      ),
+      "utf8"
+    );
 
     return NextResponse.json({
       success: true,
-      products: updatedProducts,
+      products:
+        updatedProducts,
     });
   } catch (error) {
-    console.error("DELETE product error:", error);
+    console.error(
+      "DELETE product error:",
+      error
+    );
 
     return NextResponse.json(
       {
         success: false,
-        error: "Unable to delete product.",
+        error:
+          "Unable to delete product.",
       },
       {
         status: 500,
