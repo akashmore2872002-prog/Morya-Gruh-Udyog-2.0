@@ -25,8 +25,7 @@ export default function ProductCard({
 }: ProductCardProps) {
   const { addToCart } = useCart();
 
-  const [adding, setAdding] =
-    useState(false);
+  const [adding, setAdding] = useState(false);
 
   const safeImage =
     typeof image === "string" &&
@@ -54,9 +53,7 @@ export default function ProductCard({
     numericStock <= 0;
 
   const formattedPrice =
-    numericPrice.toLocaleString(
-      "en-IN"
-    );
+    numericPrice.toLocaleString("en-IN");
 
   const handleAddToCart = () => {
     if (
@@ -93,7 +90,7 @@ export default function ProductCard({
   return (
     <article className="group w-full min-w-0 overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-md transition-all duration-300 hover:shadow-xl sm:rounded-3xl">
 
-      {/* IMAGE */}
+      {/* PRODUCT IMAGE */}
 
       <div className="relative aspect-square w-full overflow-hidden bg-[#fff8e8]">
 
@@ -117,7 +114,7 @@ export default function ProductCard({
 
       </div>
 
-      {/* CONTENT */}
+      {/* PRODUCT CONTENT */}
 
       <div className="min-w-0 p-4 sm:p-5">
 
@@ -125,7 +122,7 @@ export default function ProductCard({
           {name}
         </h3>
 
-        <p className="mt-2 min-h-[40px] break-words text-sm leading-6 text-gray-500">
+        <p className="mt-2 min-h-[40px] break-words text-sm leading-6 text-gray-500 sm:text-base">
           {description}
         </p>
 
@@ -152,7 +149,7 @@ export default function ProductCard({
             adding ||
             isOutOfStock
           }
-          className="mt-5 w-full rounded-full bg-[#7b1e1e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5e1515] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          className="mt-5 min-h-[48px] w-full rounded-full bg-[#7b1e1e] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5e1515] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
           {isOutOfStock
             ? "Out of Stock"

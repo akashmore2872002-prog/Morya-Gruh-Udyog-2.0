@@ -2,7 +2,7 @@
 
 /* =========================================
    MORYA GRUH UDYOG
-   GLOBAL RESPONSIVE STYLES
+   GLOBAL MOBILE RESPONSIVE CSS
    ========================================= */
 
 :root {
@@ -32,7 +32,7 @@ body {
   color: var(--foreground);
 }
 
-/* Images */
+/* Prevent media from overflowing */
 img,
 video,
 svg,
@@ -44,7 +44,7 @@ img {
   height: auto;
 }
 
-/* Long text must not break mobile layouts */
+/* Prevent long text from causing horizontal scroll */
 h1,
 h2,
 h3,
@@ -58,7 +58,7 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Forms */
+/* Form elements */
 input,
 textarea,
 select {
@@ -66,6 +66,7 @@ select {
   max-width: 100%;
 }
 
+/* Prevent mobile browser zoom on form fields */
 @media (max-width: 640px) {
   input,
   textarea,
@@ -74,14 +75,14 @@ select {
   }
 }
 
-/* Touch-friendly controls */
+/* Better touch behavior */
 button,
 a {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-/* Prevent horizontal overflow */
+/* Prevent page-wide horizontal overflow */
 main,
 section,
 header,

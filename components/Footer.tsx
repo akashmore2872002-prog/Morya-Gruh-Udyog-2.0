@@ -11,11 +11,17 @@ export default function Footer() {
     >
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
 
-        <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-10">
+        {/* =========================================
+            FOOTER CONTENT
+        ========================================= */}
 
-          {/* BRAND */}
+        <div className="grid w-full grid-cols-2 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-10">
 
-          <div className="min-w-0">
+          {/* =========================================
+              BRAND
+          ========================================= */}
+
+          <div className="col-span-2 min-w-0 lg:col-span-1">
 
             <Link
               href="/"
@@ -36,6 +42,8 @@ export default function Footer() {
 
               </div>
 
+              {/* NAME */}
+
               <div className="min-w-0">
 
                 <p className="break-words text-lg font-extrabold sm:text-xl">
@@ -50,7 +58,7 @@ export default function Footer() {
 
             </Link>
 
-            <p className="mt-4 break-words text-sm leading-6 text-white/65 sm:mt-5 sm:text-base sm:leading-relaxed">
+            <p className="mt-4 max-w-md break-words text-sm leading-6 text-white/65 sm:mt-5 sm:text-base sm:leading-relaxed">
               Authentic homemade Maharashtrian snacks and sweets,
               prepared with traditional recipes, quality ingredients
               and lots of care.
@@ -70,7 +78,10 @@ export default function Footer() {
 
           </div>
 
-          {/* QUICK LINKS */}
+
+          {/* =========================================
+              QUICK LINKS
+          ========================================= */}
 
           <div className="min-w-0">
 
@@ -82,35 +93,35 @@ export default function Footer() {
 
               <Link
                 href="/"
-                className="w-fit text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
+                className="w-fit break-words text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
               >
                 Home
               </Link>
 
               <Link
                 href="/#products"
-                className="w-fit text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
+                className="w-fit break-words text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
               >
                 Shop
               </Link>
 
               <Link
                 href="/#categories"
-                className="w-fit text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
+                className="w-fit break-words text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
               >
                 Categories
               </Link>
 
               <Link
                 href="/#reviews"
-                className="w-fit text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
+                className="w-fit break-words text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
               >
                 Reviews
               </Link>
 
               <Link
                 href="/#how-to-order"
-                className="w-fit text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
+                className="w-fit break-words text-sm text-white/65 transition hover:text-[#f4d477] sm:text-base"
               >
                 How To Order
               </Link>
@@ -119,7 +130,10 @@ export default function Footer() {
 
           </div>
 
-          {/* CUSTOMER SUPPORT */}
+
+          {/* =========================================
+              CUSTOMER SUPPORT
+          ========================================= */}
 
           <div className="min-w-0">
 
@@ -169,7 +183,10 @@ export default function Footer() {
 
           </div>
 
-          {/* CONTACT */}
+
+          {/* =========================================
+              GET IN TOUCH
+          ========================================= */}
 
           <div className="min-w-0">
 
@@ -217,6 +234,8 @@ export default function Footer() {
 
             </div>
 
+            {/* SHOP BUTTON */}
+
             <Link
               href="/#products"
               className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-[#d4a017] px-5 py-3 text-sm font-bold text-[#7b1e1e] transition hover:bg-[#f4d477] sm:mt-6 sm:w-auto sm:px-6 sm:text-base"
@@ -228,15 +247,14 @@ export default function Footer() {
 
         </div>
 
-      </div>
 
-      {/* BOTTOM BAR */}
+        {/* =========================================
+            BOTTOM BAR
+        ========================================= */}
 
-      <div className="border-t border-white/10">
+        <div className="mt-8 border-t border-white/10 pt-5 sm:mt-10">
 
-        <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
-
-          <div className="flex flex-col items-center justify-between gap-2 text-center text-xs text-white/45 sm:text-sm md:flex-row md:text-left">
+          <div className="flex flex-col items-center justify-between gap-2 text-center text-[11px] text-white/45 sm:text-sm md:flex-row md:text-left">
 
             <p className="break-words">
               © {new Date().getFullYear()} मोरया गृहउद्योग. All rights reserved.
@@ -251,7 +269,6 @@ export default function Footer() {
         </div>
 
       </div>
-
     </footer>
   );
 }

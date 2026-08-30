@@ -9,21 +9,16 @@ import { useState } from "react";
 export default function Navbar() {
   const { cart } = useCart();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
 
   /*
-   * Total quantity of products in cart
-   *
-   * Example:
-   * Chakli × 2
-   * Ladoo × 1
-   *
-   * Cart count = 3
+   * TOTAL CART QUANTITY
    */
 
   const cartCount = cart.reduce(
     (total, item) =>
-      total + Number(item.quantity),
+      total + Number(item.quantity || 0),
     0
   );
 
@@ -45,16 +40,15 @@ export default function Navbar() {
         duration: 0.6,
         ease: "easeOut",
       }}
-      className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm"
+      className="sticky top-0 z-50 w-full overflow-visible border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur-md"
     >
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
 
         {/* =========================
             MAIN NAVBAR
         ========================= */}
 
-        <div className="min-h-20 flex items-center justify-between">
+        <div className="flex min-h-16 items-center justify-between gap-2 sm:min-h-20">
 
           {/* =========================
               BRAND
@@ -62,10 +56,9 @@ export default function Navbar() {
 
           <Link
             href="/"
-            className="group"
+            className="group min-w-0"
             onClick={closeMobileMenu}
           >
-
             <motion.div
               whileHover={{
                 scale: 1.03,
@@ -73,52 +66,45 @@ export default function Navbar() {
               transition={{
                 duration: 0.2,
               }}
-              className="flex items-center gap-2.5 sm:gap-3"
+              className="flex min-w-0 items-center gap-2 sm:gap-3"
             >
 
               {/* LOGO */}
 
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden shrink-0">
+              <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full sm:h-12 sm:w-12">
 
                 <Image
                   src="/logo.png"
                   alt="मोरया गृहउद्योग"
-                  width={48}
-                  height={48}
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="48px"
+                  className="object-cover"
                 />
 
               </div>
 
-
               {/* BRAND NAME */}
 
-              <div className="leading-tight">
+              <div className="min-w-0 leading-tight">
 
-                <div className="text-lg sm:text-xl lg:text-2xl font-extrabold text-[#7b1e1e] group-hover:text-[#5e1515] transition">
-
+                <div className="truncate text-sm font-extrabold text-[#7b1e1e] transition group-hover:text-[#5e1515] sm:text-xl lg:text-2xl">
                   मोरया गृहउद्योग
-
                 </div>
 
-                <div className="text-[9px] sm:text-[10px] lg:text-xs tracking-[0.15em] sm:tracking-[0.18em] text-gray-500 uppercase mt-1">
-
+                <div className="mt-0.5 truncate text-[7px] uppercase tracking-[0.12em] text-gray-500 sm:mt-1 sm:text-[10px] sm:tracking-[0.18em]">
                   Homemade With Love
-
                 </div>
 
               </div>
 
             </motion.div>
-
           </Link>
-
 
           {/* =========================
               DESKTOP MENU
           ========================= */}
 
-          <div className="hidden md:flex items-center gap-7">
+          <div className="hidden items-center gap-5 md:flex lg:gap-7">
 
             <NavLink href="/">
               Home
@@ -136,10 +122,7 @@ export default function Navbar() {
               Contact
             </NavLink>
 
-
-            {/* =========================
-                CART BUTTON
-            ========================= */}
+            {/* CART */}
 
             <motion.div
               whileHover={{
@@ -149,23 +132,17 @@ export default function Navbar() {
                 scale: 0.95,
               }}
             >
-
               <Link
                 href="/cart"
-                className="relative bg-[#7b1e1e] text-white px-5 py-2.5 rounded-full font-bold hover:bg-[#5e1515] transition shadow-sm inline-flex items-center gap-2"
+                className="relative inline-flex items-center gap-2 rounded-full bg-[#7b1e1e] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#5e1515] lg:px-5"
               >
-
-                🛒
+                <span>🛒</span>
 
                 <span>
                   Cart
                 </span>
 
-
-                {/* CART COUNT */}
-
                 {cartCount > 0 && (
-
                   <motion.span
                     key={cartCount}
                     initial={{
@@ -181,40 +158,38 @@ export default function Navbar() {
                       stiffness: 500,
                       damping: 20,
                     }}
-                    className="min-w-[22px] h-[22px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-xs font-extrabold flex items-center justify-center"
+                    className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d4a017] px-1 text-[10px] font-extrabold text-[#7b1e1e] sm:h-[22px] sm:min-w-[22px] sm:text-xs"
                   >
-
                     {cartCount}
-
                   </motion.span>
-
                 )}
 
               </Link>
-
             </motion.div>
 
           </div>
-
 
           {/* =========================
               MOBILE CONTROLS
           ========================= */}
 
-          <div className="md:hidden flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
 
             {/* MOBILE CART */}
 
             <Link
               href="/cart"
-              aria-label="Shopping Cart"
-              className="relative w-11 h-11 rounded-full bg-[#fff8e8] text-[#7b1e1e] flex items-center justify-center text-xl"
+              aria-label={`Shopping Cart${
+                cartCount > 0
+                  ? `, ${cartCount} items`
+                  : ""
+              }`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#fff8e8] text-lg text-[#7b1e1e] sm:h-11 sm:w-11 sm:text-xl"
             >
 
               🛒
 
               {cartCount > 0 && (
-
                 <motion.span
                   key={cartCount}
                   initial={{
@@ -228,17 +203,13 @@ export default function Navbar() {
                     stiffness: 500,
                     damping: 20,
                   }}
-                  className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-[10px] font-extrabold flex items-center justify-center border-2 border-white"
+                  className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#d4a017] px-1 text-[9px] font-extrabold text-[#7b1e1e] sm:h-5 sm:min-w-5 sm:text-[10px]"
                 >
-
                   {cartCount}
-
                 </motion.span>
-
               )}
 
             </Link>
-
 
             {/* MOBILE MENU BUTTON */}
 
@@ -260,38 +231,29 @@ export default function Navbar() {
               aria-expanded={
                 mobileMenuOpen
               }
-              className="w-11 h-11 rounded-full bg-[#7b1e1e] text-white flex items-center justify-center"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7b1e1e] text-white sm:h-11 sm:w-11"
             >
-
               {mobileMenuOpen ? (
-
                 <span className="text-2xl leading-none">
                   ×
                 </span>
-
               ) : (
-
                 <span className="text-xl leading-none">
                   ☰
                 </span>
-
               )}
-
             </motion.button>
 
           </div>
 
         </div>
 
-
         {/* =========================
             MOBILE MENU
         ========================= */}
 
         <AnimatePresence>
-
           {mobileMenuOpen && (
-
             <motion.div
               initial={{
                 opacity: 0,
@@ -309,12 +271,12 @@ export default function Navbar() {
                 duration: 0.25,
                 ease: "easeInOut",
               }}
-              className="md:hidden overflow-hidden"
+              className="overflow-hidden md:hidden"
             >
 
-              <div className="pb-5 pt-2">
+              <div className="pb-4 pt-1">
 
-                <div className="bg-[#fffaf0] rounded-2xl border border-[#ead9ad] p-3 shadow-sm">
+                <div className="rounded-2xl border border-[#ead9ad] bg-[#fffaf0] p-2 shadow-sm">
 
                   {/* HOME */}
 
@@ -322,12 +284,9 @@ export default function Navbar() {
                     href="/"
                     onClick={closeMobileMenu}
                   >
-                    🏠
-                    <span>
-                      Home
-                    </span>
+                    <span>🏠</span>
+                    <span>Home</span>
                   </MobileNavLink>
-
 
                   {/* PRODUCTS */}
 
@@ -335,12 +294,9 @@ export default function Navbar() {
                     href="/#products"
                     onClick={closeMobileMenu}
                   >
-                    🛍️
-                    <span>
-                      Products
-                    </span>
+                    <span>🛍️</span>
+                    <span>Products</span>
                   </MobileNavLink>
-
 
                   {/* ABOUT */}
 
@@ -348,12 +304,9 @@ export default function Navbar() {
                     href="/#about"
                     onClick={closeMobileMenu}
                   >
-                    ❤️
-                    <span>
-                      About
-                    </span>
+                    <span>❤️</span>
+                    <span>About</span>
                   </MobileNavLink>
-
 
                   {/* CONTACT */}
 
@@ -361,42 +314,32 @@ export default function Navbar() {
                     href="/#contact"
                     onClick={closeMobileMenu}
                   >
-                    📞
-                    <span>
-                      Contact
-                    </span>
+                    <span>📞</span>
+                    <span>Contact</span>
                   </MobileNavLink>
-
 
                   {/* CART */}
 
                   <Link
                     href="/cart"
                     onClick={closeMobileMenu}
-                    className="mt-2 flex items-center justify-between bg-[#7b1e1e] text-white px-5 py-3.5 rounded-xl font-bold"
+                    className="mt-1 flex min-h-12 items-center justify-between rounded-xl bg-[#7b1e1e] px-4 py-3 text-sm font-bold text-white"
                   >
 
                     <div className="flex items-center gap-3">
-
-                      <span className="text-xl">
+                      <span className="text-lg">
                         🛒
                       </span>
 
                       <span>
                         Shopping Cart
                       </span>
-
                     </div>
 
-
                     {cartCount > 0 && (
-
-                      <span className="min-w-[26px] h-[26px] px-1 rounded-full bg-[#d4a017] text-[#7b1e1e] text-xs font-extrabold flex items-center justify-center">
-
+                      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#d4a017] px-1 text-[10px] font-extrabold text-[#7b1e1e]">
                         {cartCount}
-
                       </span>
-
                     )}
 
                   </Link>
@@ -406,13 +349,10 @@ export default function Navbar() {
               </div>
 
             </motion.div>
-
           )}
-
         </AnimatePresence>
 
       </div>
-
     </motion.nav>
   );
 }
@@ -438,14 +378,12 @@ function NavLink({
         duration: 0.2,
       }}
     >
-
       <Link
         href={href}
-        className="font-semibold text-gray-700 hover:text-[#7b1e1e] transition"
+        className="whitespace-nowrap text-sm font-semibold text-gray-700 transition hover:text-[#7b1e1e] lg:text-base"
       >
         {children}
       </Link>
-
     </motion.div>
   );
 }
@@ -468,11 +406,9 @@ function MobileNavLink({
     <Link
       href={href}
       onClick={onClick}
-      className="flex items-center gap-4 px-4 py-3.5 rounded-xl font-bold text-gray-700 hover:bg-white hover:text-[#7b1e1e] transition"
+      className="flex min-h-12 items-center gap-4 rounded-xl px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-white hover:text-[#7b1e1e] active:bg-white sm:text-base"
     >
-
       {children}
-
     </Link>
   );
 }

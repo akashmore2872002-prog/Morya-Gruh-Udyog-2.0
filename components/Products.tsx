@@ -21,20 +21,16 @@ type Category =
   | "Faral"
   | "Snacks";
 
-function getCategory(
-  product: Product
-): Category {
-  const name =
-    product.name.toLowerCase();
+function getCategory(product: Product): Category {
+  const name = product.name.toLowerCase();
 
-  if (
-    name.includes("chakli")
-  ) {
+  if (name.includes("chakli")) {
     return "Chakli";
   }
 
   if (
-    name.includes("ladoo")
+    name.includes("ladoo") ||
+    name.includes("laddu")
   ) {
     return "Ladoo";
   }
@@ -58,41 +54,26 @@ function getCategory(
 }
 
 export default function Products() {
-  const searchParams =
-    useSearchParams();
+  const searchParams = useSearchParams();
 
   const categoryFromUrl =
     searchParams.get("category");
 
-  const [
-    products,
-    setProducts,
-  ] = useState<Product[]>([]);
+  const [products, setProducts] =
+    useState<Product[]>([]);
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [
-    error,
-    setError,
-  ] = useState("");
+  const [error, setError] =
+    useState("");
 
-  const [
-    selectedCategory,
-    setSelectedCategory,
-  ] = useState<Category>("All");
+  const [selectedCategory, setSelectedCategory] =
+    useState<Category>("All");
 
-  /*
-   * READ CATEGORY FROM URL
-   *
-   * Example:
-   * /?category=Chakli#products
-   *
-   * This makes the Category cards
-   * show only that category.
-   */
+  /* =========================
+     URL CATEGORY
+  ========================= */
 
   useEffect(() => {
     if (
@@ -109,118 +90,110 @@ export default function Products() {
     }
   }, [categoryFromUrl]);
 
-  /*
-   * LOAD PRODUCTS
-   */
+  /* =========================
+     LOAD PRODUCTS
+  ========================= */
 
-  const loadProducts =
-    async () => {
-      try {
-        setLoading(true);
-        setError("");
+  const loadProducts = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-        const response =
-          await fetch(
-            "/api/products",
-            {
-              cache: "no-store",
-            }
-          );
-
-        if (!response.ok) {
-          throw new Error(
-            "Unable to load products"
-          );
+      const response = await fetch(
+        "/api/products",
+        {
+          cache: "no-store",
         }
+      );
 
-        const data =
-          await response.json();
-
-        if (
-          !data ||
-          !Array.isArray(
-            data.products
-          )
-        ) {
-          throw new Error(
-            "Invalid product data"
-          );
-        }
-
-        const normalized =
-          data.products.map(
-            (
-              product: Partial<Product>,
-              index: number
-            ) => ({
-              id:
-                product.id ||
-                `product-${index}`,
-
-              name:
-                product.name ||
-                "Morya Product",
-
-              description:
-                product.description ||
-                "Fresh homemade traditional product.",
-
-              price:
-                typeof product.price ===
-                "number"
-                  ? product.price
-                  : Number(
-                      product.price
-                    ) || 0,
-
-              weight:
-                product.weight ||
-                "1 kg",
-
-              image:
-                typeof product.image ===
-                  "string" &&
-                product.image.trim() !==
-                  ""
-                  ? product.image
-                  : "/products/chakli.jpg",
-
-              stock:
-                typeof product.stock ===
-                "number"
-                  ? product.stock
-                  : Number(
-                      product.stock
-                    ) || 0,
-            })
-          );
-
-        setProducts(
-          normalized
+      if (!response.ok) {
+        throw new Error(
+          "Unable to load products"
         );
-      } catch (error) {
-        console.error(
-          "Products loading error:",
-          error
-        );
-
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Unable to load products"
-        );
-      } finally {
-        setLoading(false);
       }
-    };
+
+      const data = await response.json();
+
+      if (
+        !data ||
+        !Array.isArray(data.products)
+      ) {
+        throw new Error(
+          "Invalid product data"
+        );
+      }
+
+      const normalized =
+        data.products.map(
+          (
+            product: Partial<Product>,
+            index: number
+          ) => ({
+            id:
+              product.id ||
+              `product-${index}`,
+
+            name:
+              product.name ||
+              "Morya Product",
+
+            description:
+              product.description ||
+              "Fresh homemade traditional product.",
+
+            price:
+              typeof product.price ===
+              "number"
+                ? product.price
+                : Number(
+                    product.price
+                  ) || 0,
+
+            weight:
+              product.weight ||
+              "1 kg",
+
+            image:
+              typeof product.image ===
+                "string" &&
+              product.image.trim() !== ""
+                ? product.image
+                : "/products/Bhajani%20Chakli.jpg",
+
+            stock:
+              typeof product.stock ===
+              "number"
+                ? product.stock
+                : Number(
+                    product.stock
+                  ) || 0,
+          })
+        );
+
+      setProducts(normalized);
+    } catch (error) {
+      console.error(
+        "Products loading error:",
+        error
+      );
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load products"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     loadProducts();
   }, []);
 
-  /*
-   * FILTER PRODUCTS
-   */
+  /* =========================
+     FILTER PRODUCTS
+  ========================= */
 
   const filteredProducts =
     useMemo(() => {
@@ -233,9 +206,7 @@ export default function Products() {
 
       return products.filter(
         (product) =>
-          getCategory(
-            product
-          ) ===
+          getCategory(product) ===
           selectedCategory
       );
     }, [
@@ -243,32 +214,74 @@ export default function Products() {
       selectedCategory,
     ]);
 
-  const categories: Category[] =
-    [
-      "All",
-      "Chakli",
-      "Ladoo",
-      "Faral",
-      "Snacks",
-    ];
+  /* =========================
+     CATEGORIES
+  ========================= */
+
+  const categories: Category[] = [
+    "All",
+    "Chakli",
+    "Ladoo",
+    "Faral",
+    "Snacks",
+  ];
+
+  /* =========================
+     CATEGORY CHANGE
+  ========================= */
+
+  const handleCategoryChange = (
+    category: Category
+  ) => {
+    setSelectedCategory(category);
+
+    const url = new URL(
+      window.location.href
+    );
+
+    if (category === "All") {
+      url.searchParams.delete(
+        "category"
+      );
+    } else {
+      url.searchParams.set(
+        "category",
+        category
+      );
+    }
+
+    window.history.pushState(
+      {},
+      "",
+      url.toString()
+    );
+
+    setTimeout(() => {
+      document
+        .getElementById("products")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    }, 50);
+  };
 
   return (
     <section
       id="products"
-      className="py-16 sm:py-20 bg-[#fffaf3]"
+      className="w-full overflow-hidden bg-[#fffaf3] py-12 sm:py-16 lg:py-20"
     >
-
-      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* HEADER */}
 
-        <div className="text-center max-w-3xl mx-auto">
+        <div className="mx-auto w-full max-w-3xl text-center">
 
-          <p className="text-sm font-extrabold tracking-[0.2em] uppercase text-[#a15c32]">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#a15c32] sm:text-sm sm:tracking-[0.2em]">
             Our Homemade Collection
           </p>
 
-          <h2 className="mt-3 text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#24120f]">
+          <h2 className="mt-2 break-words text-3xl font-extrabold leading-tight text-[#24120f] sm:mt-3 sm:text-4xl md:text-5xl">
             Traditional Taste,
             <span className="text-[#7b1e1e]">
               {" "}
@@ -276,7 +289,7 @@ export default function Products() {
             </span>
           </h2>
 
-          <p className="mt-4 text-gray-600">
+          <p className="mx-auto mt-3 max-w-2xl px-1 text-sm leading-6 text-gray-600 sm:mt-4 sm:px-0 sm:text-base sm:leading-relaxed lg:text-lg">
             Fresh homemade Maharashtrian
             delicacies prepared with
             traditional recipes and
@@ -287,7 +300,7 @@ export default function Products() {
 
         {/* CATEGORY FILTER */}
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="mt-7 flex w-full flex-wrap justify-center gap-2 px-1 sm:mt-8 sm:gap-3">
 
           {categories.map(
             (category) => (
@@ -295,15 +308,15 @@ export default function Products() {
                 key={category}
                 type="button"
                 onClick={() =>
-                  setSelectedCategory(
+                  handleCategoryChange(
                     category
                   )
                 }
-                className={`px-5 py-2.5 rounded-full font-bold text-sm transition ${
+                className={`min-h-[42px] rounded-full px-4 py-2 text-xs font-bold transition sm:px-5 sm:py-2.5 sm:text-sm ${
                   selectedCategory ===
                   category
                     ? "bg-[#7b1e1e] text-white shadow-md"
-                    : "bg-white text-[#7b1e1e] border border-[#e7d7c4] hover:bg-[#fff0dc]"
+                    : "border border-[#e7d7c4] bg-white text-[#7b1e1e] hover:bg-[#fff0dc]"
                 }`}
               >
                 {category}
@@ -313,10 +326,29 @@ export default function Products() {
 
         </div>
 
+        {/* SELECTED CATEGORY */}
+
+        {!loading &&
+          !error &&
+          selectedCategory !==
+            "All" && (
+            <div className="mt-6 text-center sm:mt-8">
+
+              <p className="text-xs text-gray-500 sm:text-sm">
+                Showing products from
+              </p>
+
+              <h3 className="mt-1 break-words text-xl font-extrabold text-[#7b1e1e] sm:text-2xl">
+                {selectedCategory}
+              </h3>
+
+            </div>
+          )}
+
         {/* LOADING */}
 
         {loading && (
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="mt-8 grid w-full grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
 
             {Array.from({
               length: 8,
@@ -324,22 +356,22 @@ export default function Products() {
               (_, index) => (
                 <div
                   key={index}
-                  className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#eadfce] animate-pulse"
+                  className="w-full min-w-0 overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-sm animate-pulse sm:rounded-3xl"
                 >
 
-                  <div className="aspect-square bg-gray-200" />
+                  <div className="aspect-square w-full bg-gray-200" />
 
-                  <div className="p-5">
+                  <div className="p-3 sm:p-5">
 
-                    <div className="h-6 bg-gray-200 rounded w-3/4" />
+                    <div className="h-5 w-3/4 rounded bg-gray-200 sm:h-6" />
 
-                    <div className="mt-3 h-4 bg-gray-200 rounded w-full" />
+                    <div className="mt-3 h-4 w-full rounded bg-gray-200" />
 
-                    <div className="mt-2 h-4 bg-gray-200 rounded w-2/3" />
+                    <div className="mt-2 h-4 w-2/3 rounded bg-gray-200" />
 
-                    <div className="mt-5 h-8 bg-gray-200 rounded w-1/2" />
+                    <div className="mt-5 h-7 w-1/2 rounded bg-gray-200" />
 
-                    <div className="mt-5 h-11 bg-gray-200 rounded-full" />
+                    <div className="mt-5 h-10 w-full rounded-full bg-gray-200" />
 
                   </div>
 
@@ -354,22 +386,20 @@ export default function Products() {
 
         {!loading &&
           error && (
-            <div className="mt-12 max-w-xl mx-auto bg-red-50 border border-red-200 rounded-2xl p-6 text-center">
+            <div className="mx-auto mt-8 w-full max-w-xl rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:mt-12 sm:p-6">
 
-              <p className="text-red-700 font-bold">
+              <p className="font-bold text-red-700">
                 Unable to load products
               </p>
 
-              <p className="text-red-600 text-sm mt-2">
+              <p className="mt-2 break-words text-sm text-red-600">
                 {error}
               </p>
 
               <button
                 type="button"
-                onClick={
-                  loadProducts
-                }
-                className="mt-5 bg-[#7b1e1e] text-white px-6 py-3 rounded-full font-bold"
+                onClick={loadProducts}
+                className="mt-5 min-h-[46px] rounded-full bg-[#7b1e1e] px-6 py-3 text-sm font-bold text-white"
               >
                 Try Again
               </button>
@@ -377,41 +407,27 @@ export default function Products() {
             </div>
           )}
 
-        {/* PRODUCTS */}
+        {/* PRODUCT GRID */}
 
         {!loading &&
           !error &&
           filteredProducts.length >
             0 && (
-            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="mt-8 grid w-full min-w-0 grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
 
               {filteredProducts.map(
                 (product) => (
                   <ProductCard
-                    key={
-                      product.id
-                    }
-                    id={
-                      product.id
-                    }
-                    name={
-                      product.name
-                    }
+                    key={product.id}
+                    id={product.id}
+                    name={product.name}
                     description={
                       product.description
                     }
-                    price={
-                      product.price
-                    }
-                    weight={
-                      product.weight
-                    }
-                    image={
-                      product.image
-                    }
-                    stock={
-                      product.stock
-                    }
+                    price={product.price}
+                    weight={product.weight}
+                    image={product.image}
+                    stock={product.stock}
                   />
                 )
               )}
@@ -425,17 +441,17 @@ export default function Products() {
           !error &&
           filteredProducts.length ===
             0 && (
-            <div className="mt-12 text-center">
+            <div className="mx-auto mt-8 w-full max-w-xl text-center sm:mt-12">
 
-              <div className="text-5xl">
+              <div className="text-4xl sm:text-5xl">
                 🍘
               </div>
 
-              <h3 className="mt-4 text-xl font-bold text-[#24120f]">
+              <h3 className="mt-4 break-words text-lg font-bold text-[#24120f] sm:text-xl">
                 No products found
               </h3>
 
-              <p className="mt-2 text-gray-500">
+              <p className="mt-2 text-sm text-gray-500 sm:text-base">
                 Try another category.
               </p>
 
@@ -448,19 +464,15 @@ export default function Products() {
           !error &&
           products.length >
             0 && (
-            <p className="mt-10 text-center text-sm text-gray-500">
+            <p className="mt-8 text-center text-xs text-gray-500 sm:mt-10 sm:text-sm">
               Showing{" "}
-              {
-                filteredProducts.length
-              }{" "}
-              of{" "}
-              {products.length}{" "}
+              {filteredProducts.length}{" "}
+              of {products.length}{" "}
               products
             </p>
           )}
 
       </div>
-
     </section>
   );
 }
